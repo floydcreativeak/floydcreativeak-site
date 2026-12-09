@@ -237,11 +237,40 @@ a:hover { color: var(--accent-strong); text-decoration-thickness: 2px; }
   }
 }
 .margin__num {
+  position: relative;
+  width: fit-content;
   font-family: var(--font-display);
   font-weight: 800;
   font-size: var(--step-3);
   line-height: 1;
   color: var(--text);
+}
+/* In pencil: a handwritten numeral with a loose circle around it. */
+.margin__num::before,
+.margin__num::after {
+  pointer-events: none;
+  opacity: 0;
+}
+.margin__num::before {
+  content: attr(data-n);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-hand);
+  font-weight: 500;
+  font-size: 1.15em;
+  color: var(--graphite-text);
+  rotate: -6deg;
+}
+.margin__num::after {
+  content: '';
+  position: absolute;
+  inset: -0.22em -0.32em -0.18em -0.28em;
+  border: 1.5px solid var(--graphite);
+  border-radius: 58% 42% 55% 45% / 50% 60% 40% 50%;
+  rotate: -8deg;
+  clip-path: inset(0 0 0 0);
 }
 .margin__notes {
   display: none;
@@ -374,6 +403,10 @@ a:hover { color: var(--accent-strong); text-decoration-thickness: 2px; }
 }
 .drop { transition: opacity 400ms ease calc(var(--i, 0) * var(--ink-step)), transform 500ms cubic-bezier(.3, 1.4, .5, 1) calc(var(--i, 0) * var(--ink-step)); }
 .ink-box { transition: border-color 600ms ease 300ms, background-color 600ms ease 300ms; }
+/* Section number: the pencil numeral and circle lift away, then the ink number stamps in. */
+.margin__num { transition: color 500ms ease 450ms; }
+.margin__num::before { transition: opacity 400ms ease 100ms; }
+.margin__num::after { scale: 1.25; transition: opacity 450ms ease, scale 600ms cubic-bezier(.3, 0, .2, 1); }
 .pencil-layer, .hand-note, .paper::before {
   transition: opacity 700ms ease calc(var(--i, 0) * var(--ink-step) + 400ms);
 }
@@ -391,10 +424,13 @@ a:hover { color: var(--accent-strong); text-decoration-thickness: 2px; }
   &.paper::before { opacity: 1; }
   & .drop { opacity: 0; transform: translateY(-14px); }
   & .ink-box { border-style: dashed; border-color: var(--graphite); background-color: transparent; }
+  & .margin__num { color: transparent; }
+  & .margin__num::before { opacity: 1; }
+  & .margin__num::after { opacity: 0.8; scale: 1; }
 }
 /* Going back to pencil happens quickly and all at once. */
 [data-sketch][data-state='sketch'] {
-  & .ink-text, & .ink-text::after, & .ink-text::before, & .draw, & .draw-fill, & .ink-fade, & .pencil-layer, & .hand-note, &.paper::before, & .ink-box, & .drop {
+  & .ink-text, & .ink-text::after, & .ink-text::before, & .draw, & .draw-fill, & .ink-fade, & .pencil-layer, & .hand-note, &.paper::before, & .ink-box, & .drop, & .margin__num, & .margin__num::before, & .margin__num::after {
     transition-duration: 350ms;
     transition-delay: 0ms;
   }
