@@ -1,53 +1,68 @@
 ---
 import { letters, mark } from '../data/logo';
 ---
-<section class="hero" id="top" aria-labelledby="hero-title">
+<section class="hero paper" id="top" aria-labelledby="hero-title" data-sketch>
   <div class="wrap notebook">
     <div class="margin">
       <p class="label">Field log</p>
       <div class="margin__notes">
-        <p>Floyd Creative LLC</p>
-        <p>Kenai, Alaska</p>
-        <p>60.55° N<br />151.26° W</p>
+        <p><span class="ink-text" style="--i:6">Floyd Creative LLC</span></p>
+        <p><span class="ink-text" style="--i:6.5">Kenai, Alaska</span></p>
+        <p><span class="ink-text" style="--i:7">60.55° N<br />151.26° W</span></p>
       </div>
     </div>
 
     <div class="hero__grid">
       <div class="hero__main">
-        <svg class="hero__logo logo-draw" viewBox="0 0 452 286" role="img" aria-label="Floyd Creative">
-          <path class="logo-mark" d={mark} pathLength="1"></path>
-          {letters.map((d, i) => <path d={d} pathLength="1" style={`--i:${i}`}></path>)}
-        </svg>
-        <h1 id="hero-title" class="hero__title">Websites built in Kenai, Alaska.</h1>
-        <p class="lead">I design and build clean, fast websites for small businesses, along with the logos and branding to go with them.</p>
+        <div class="hero__logo-wrap">
+          <svg class="hero__logo" viewBox="0 0 452 286" role="img" aria-label="Floyd Creative">
+            <g class="pencil-layer hero__logo-pencil" aria-hidden="true">
+              <path d={mark}></path>
+              {letters.map((d) => <path d={d}></path>)}
+            </g>
+            <path class="draw-fill" d={mark} pathLength="1" style="--i:0"></path>
+            {letters.map((d, i) => <path class="draw-fill" d={d} pathLength="1" style={`--i:${1 + i * 0.35}`}></path>)}
+          </svg>
+          <p class="hand-note hero__note-logo" aria-hidden="true">logo, peak = pen nib</p>
+        </div>
+        <h1 id="hero-title" class="hero__title"><span class="ink-text" data-ph="the big headline" style="--i:2">Websites built in Kenai, Alaska.</span></h1>
+        <p class="lead"><span class="ink-text" data-ph="what I do, one sentence" style="--i:3.5">I design and build clean, fast websites for small businesses, along with the logos and branding to go with them.</span></p>
         <div class="hero__actions">
-          <a class="btn btn--solid" href="#contact">Let's talk</a>
-          <a class="btn btn--line" href="#websites">How it works</a>
+          <a class="btn btn--solid ink-box" href="#contact"><span class="ink-text inline-ink" data-ph="call to action" style="--i:5">Let's talk</span></a>
+          <a class="btn btn--line ink-box" href="#websites"><span class="ink-text inline-ink" data-ph="2nd button" style="--i:5.5">How it works</span></a>
         </div>
       </div>
 
-      <aside class="daylight" aria-labelledby="daylight-title" data-daylight>
+      <aside class="daylight ink-box" aria-labelledby="daylight-title" data-daylight>
+        <p class="hand-note hero__note-card" aria-hidden="true">live sun, real Kenai time</p>
         <div class="daylight__head">
-          <h2 id="daylight-title" class="label">Conditions · Kenai</h2>
-          <p class="mono daylight__phase" data-phase>60.55° N · 151.26° W</p>
+          <h2 id="daylight-title" class="label"><span class="ink-text" data-ph="card title" style="--i:4">Conditions · Kenai</span></h2>
+          <p class="mono daylight__phase"><span class="ink-text" style="--i:4.5" data-phase>60.55° N · 151.26° W</span></p>
         </div>
-        <div class="daylight__sky" aria-hidden="true">
+        <div class="daylight__sky ink-box" aria-hidden="true">
           <svg viewBox="0 0 300 110" preserveAspectRatio="xMidYMid meet">
-            <path class="daylight__arc" d="M20 86 A130 72 0 0 1 280 86" fill="none"></path>
-            <line class="daylight__horizon" x1="6" y1="86" x2="294" y2="86"></line>
-            <g class="daylight__ticks">
-              <line x1="20" y1="82" x2="20" y2="90"></line>
-              <line x1="150" y1="82" x2="150" y2="90"></line>
-              <line x1="280" y1="82" x2="280" y2="90"></line>
+            <g class="pencil-layer daylight__pencil">
+              <path d="M20 86 A130 72 0 0 1 280 86"></path>
+              <line x1="6" y1="86" x2="294" y2="86"></line>
+              <circle cx="150" cy="14" r="7"></circle>
             </g>
-            <circle class="daylight__sun" cx="150" cy="14" r="7" data-sun></circle>
+            <g class="ink-fade" style="--i:5">
+              <path class="daylight__arc" d="M20 86 A130 72 0 0 1 280 86" fill="none"></path>
+              <line class="daylight__horizon" x1="6" y1="86" x2="294" y2="86"></line>
+              <g class="daylight__ticks">
+                <line x1="20" y1="82" x2="20" y2="90"></line>
+                <line x1="150" y1="82" x2="150" y2="90"></line>
+                <line x1="280" y1="82" x2="280" y2="90"></line>
+              </g>
+              <circle class="daylight__sun" cx="150" cy="14" r="7" data-sun></circle>
+            </g>
           </svg>
         </div>
-        <p class="daylight__now" data-now>The sun comes up late and sets early here in winter, and barely sets at all in June.</p>
+        <p class="daylight__now"><span class="ink-text" data-ph="time · sunset countdown" style="--i:5.5" data-now>The sun comes up late and sets early here in winter, and barely sets at all in June.</span></p>
         <dl class="daylight__facts">
-          <div><dt>Sunrise</dt><dd data-sunrise>—</dd></div>
-          <div><dt>Sunset</dt><dd data-sunset>—</dd></div>
-          <div><dt>Daylight</dt><dd data-length>—</dd></div>
+          <div><dt><span class="ink-text" style="--i:6">Sunrise</span></dt><dd><span class="ink-text" data-ph="time" style="--i:6" data-sunrise>—</span></dd></div>
+          <div><dt><span class="ink-text" style="--i:6.3">Sunset</span></dt><dd><span class="ink-text" data-ph="time" style="--i:6.3" data-sunset>—</span></dd></div>
+          <div><dt><span class="ink-text" style="--i:6.6">Daylight</span></dt><dd><span class="ink-text" data-ph="hrs" style="--i:6.6" data-length>—</span></dd></div>
         </dl>
       </aside>
     </div>
@@ -69,35 +84,22 @@ import { letters, mark } from '../data/logo';
     margin-bottom: clamp(2rem, 4vw, 3rem);
     color: var(--text);
   }
-  .hero__logo path { fill: currentColor; }
+  .hero__logo-wrap { position: relative; }
+  .hero__logo { overflow: visible; }
+  .hero__logo .draw-fill { fill: currentColor; stroke: currentColor; stroke-width: 1.2; }
+  .hero__logo-pencil path { fill: none; stroke: var(--graphite); stroke-width: 1.4; stroke-dasharray: 5 4; }
+  .hero__note-logo { position: absolute; left: min(18rem, 60vw); top: 40%; transform: rotate(-3deg); }
   .hero__title {
     font-size: var(--step-4);
     max-width: 18ch;
     margin-bottom: 1.5rem;
   }
   .hero__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
-
-  /* Logo draws itself once on load: outline first, then the fill. */
-  :global(.js:not(.rm)) .logo-draw path {
-    fill: transparent;
-    stroke: currentColor;
-    stroke-width: 1.4;
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    animation:
-      logo-stroke 1.6s cubic-bezier(.5, 0, .3, 1) calc(var(--i, 0) * 60ms + 500ms) forwards,
-      logo-fill 700ms ease calc(var(--i, 0) * 40ms + 1.6s) forwards;
-  }
-  :global(.js:not(.rm)) .logo-draw .logo-mark {
-    animation:
-      logo-stroke 1.8s cubic-bezier(.5, 0, .3, 1) 100ms forwards,
-      logo-fill 700ms ease 1.5s forwards;
-  }
-  @keyframes logo-stroke { to { stroke-dashoffset: 0; } }
-  @keyframes logo-fill { to { fill: currentColor; stroke-width: 0; } }
+  .hero__note-card { position: absolute; top: -2.1rem; right: 0.5rem; transform: rotate(-2deg); }
 
   /* Live daylight card */
   .daylight {
+    position: relative;
     background: var(--surface);
     border: 1px solid var(--rule);
     border-radius: 8px;
@@ -108,6 +110,7 @@ import { letters, mark } from '../data/logo';
   .daylight__head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
   .daylight__phase { color: var(--muted); font-size: 0.75rem; }
   .daylight__sky {
+    border: 1px solid transparent;
     border-radius: 6px;
     background: var(--sky);
     transition: background-color 1.5s ease;
@@ -118,6 +121,7 @@ import { letters, mark } from '../data/logo';
   .daylight__horizon, .daylight__ticks line { stroke: rgb(255 255 255 / 0.85); stroke-width: 1.5; }
   .daylight__sun { fill: #FFF6DC; stroke: rgb(255 255 255 / 0.9); stroke-width: 2; transition: cx 1s ease, cy 1s ease; }
   .daylight__sun.is-down { fill: transparent; stroke-dasharray: 2 3; }
+  .daylight__pencil * { fill: none; stroke: var(--graphite); stroke-width: 1.4; stroke-dasharray: 4 4; }
   .daylight__now { font-weight: 600; line-height: 1.4; }
   .daylight__facts {
     display: grid;

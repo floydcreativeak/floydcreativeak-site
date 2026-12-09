@@ -307,7 +307,31 @@ a:hover { color: var(--accent-strong); text-decoration-thickness: 2px; }
 
 /* Shown finished by default. */
 .pencil-layer, .hand-note { opacity: 0; }
-.ink-text { position: relative; display: block; }
+.ink-text { position: relative; display: block; --lh: 1lh; }
+@property --lh { syntax: '<length>'; inherits: true; initial-value: 0px; }
+
+/* Handwritten placeholder written over the first pencil line, e.g. "headline". */
+.ink-text[data-ph]::before {
+  content: attr(data-ph);
+  position: absolute;
+  left: -0.15em;
+  top: calc(var(--lh) * 0.52);
+  translate: 0 -55%;
+  z-index: 1;
+  padding: 0 0.35em 0 0.15em;
+  background: var(--bg);
+  font-family: var(--font-hand);
+  font-weight: 500;
+  font-size: clamp(1.05rem, 0.62em, 2.1rem);
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  color: var(--graphite-text);
+  pointer-events: none;
+  opacity: 0;
+}
+.inline-ink { display: inline-block; min-width: 4ch; }
 .ink-text::after {
   content: '';
   position: absolute;
@@ -323,7 +347,7 @@ a:hover { color: var(--accent-strong); text-decoration-thickness: 2px; }
   opacity: 0;
   clip-path: inset(0 0 0 100%);
 }
-.draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.draw, .draw-fill { stroke-dasharray: 1; stroke-dashoffset: 0; }
 
 /* Transitions (the ink-in), staggered by --i. */
 .ink-text {
@@ -336,6 +360,14 @@ a:hover { color: var(--accent-strong); text-decoration-thickness: 2px; }
 }
 .draw {
   transition: stroke-dashoffset calc(var(--ink-dur) * 1.4) cubic-bezier(.5, 0, .3, 1) calc(var(--i, 0) * var(--ink-step));
+}
+.ink-text[data-ph]::before {
+  transition: opacity 300ms ease calc(var(--i, 0) * var(--ink-step) + 100ms);
+}
+.draw-fill {
+  transition:
+    stroke-dashoffset calc(var(--ink-dur) * 1.4) cubic-bezier(.5, 0, .3, 1) calc(var(--i, 0) * var(--ink-step)),
+    fill-opacity 600ms ease calc(var(--i, 0) * var(--ink-step) + var(--ink-dur));
 }
 .ink-fade {
   transition: opacity var(--ink-dur) ease calc(var(--i, 0) * var(--ink-step));
@@ -351,6 +383,8 @@ a:hover { color: var(--accent-strong); text-decoration-thickness: 2px; }
   & .ink-text { color: transparent; }
   & .ink-text::after { opacity: 0.6; clip-path: inset(0 0 0 0); }
   & .draw { stroke-dashoffset: 1; }
+  & .draw-fill { stroke-dashoffset: 1; fill-opacity: 0; }
+  & .ink-text[data-ph]::before { opacity: 1; }
   & .ink-fade { opacity: 0; }
   & .pencil-layer { opacity: 1; }
   & .hand-note { opacity: 1; }
@@ -360,7 +394,7 @@ a:hover { color: var(--accent-strong); text-decoration-thickness: 2px; }
 }
 /* Going back to pencil happens quickly and all at once. */
 [data-sketch][data-state='sketch'] {
-  & .ink-text, & .ink-text::after, & .draw, & .ink-fade, & .pencil-layer, & .hand-note, &.paper::before, & .ink-box, & .drop {
+  & .ink-text, & .ink-text::after, & .ink-text::before, & .draw, & .draw-fill, & .ink-fade, & .pencil-layer, & .hand-note, &.paper::before, & .ink-box, & .drop {
     transition-duration: 350ms;
     transition-delay: 0ms;
   }

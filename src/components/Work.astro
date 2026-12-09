@@ -15,7 +15,7 @@ const projects = [
 
     <div>
       <p class="eyebrow"><span class="ink-text" style="--i:0">Selected work</span></p>
-      <h2 id="work-title" class="section-title"><span class="ink-text" style="--i:1">Recent projects.</span></h2>
+      <h2 id="work-title" class="section-title"><span class="ink-text inline-ink" data-ph="headline" style="--i:1">Recent projects.</span></h2>
       <p class="hand-note work__note" aria-hidden="true">real projects go here, 3 across</p>
       <ul class="work" role="list">
         {projects.map((p, i) => (
@@ -38,8 +38,8 @@ const projects = [
                 </g>
               </svg>
             </div>
-            <p class="label"><span class="ink-text" style={`--i:${3 + i}`}>{p.fig} · {p.type}</span></p>
-            <h3 class="work__title"><span class="ink-text" style={`--i:${3 + i}`}>{p.title}</span></h3>
+            <p class="label"><span class="ink-text" data-ph={i === 0 ? 'fig # + type' : undefined} style={`--i:${3 + i}`}>{p.fig} · {p.type}</span></p>
+            <h3 class="work__title"><span class="ink-text" data-ph={i === 0 ? 'project name' : undefined} style={`--i:${3 + i}`}>{p.title}</span></h3>
           </li>
         ))}
       </ul>

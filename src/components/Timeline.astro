@@ -23,7 +23,7 @@ const rows = timeline.map((t, i) => {
 <ol class="timeline" role="list">
   {rows.map((r) => (
     <li class={r.home ? 'tl tl--home' : 'tl tl--away'}>
-      <span class="tl__year"><span class="ink-text" style={`--i:${4 + r.i}`}>{r.year}</span></span>
+      <span class="tl__year"><span class="ink-text" data-ph={r.i === 0 ? 'years' : undefined} style={`--i:${4 + r.i}`}>{r.year}</span></span>
       <span class="tl__graph" aria-hidden="true">
         <svg viewBox="0 0 48 100" preserveAspectRatio="none">
           <g class="pencil-layer tl__pencil">
@@ -36,8 +36,8 @@ const rows = timeline.map((t, i) => {
         <span class="tl__dot ink-fade" style={`--i:${4 + r.i}`}></span>
       </span>
       <span class="tl__body">
-        <span class="tl__place"><span class="ink-text" style={`--i:${4 + r.i}`}>{r.name}</span></span>
-        <span class="tl__note"><span class="ink-text" style={`--i:${4.5 + r.i}`}>{r.home ? r.note : r.region}</span></span>
+        <span class="tl__place"><span class="ink-text" data-ph={r.i === 0 ? 'locations' : r.i === 1 ? 'away' : undefined} style={`--i:${4 + r.i}`}>{r.name}</span></span>
+        <span class="tl__note"><span class="ink-text" data-ph={r.i === 0 ? 'home notes' : r.i === 1 ? 'region' : undefined} style={`--i:${4.5 + r.i}`}>{r.home ? r.note : r.region}</span></span>
       </span>
     </li>
   ))}

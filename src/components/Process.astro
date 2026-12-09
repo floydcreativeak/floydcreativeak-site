@@ -27,12 +27,12 @@ const steps = [
     <div class="margin">
       <p class="margin__num" aria-hidden="true">04</p>
       <p class="label">Process</p>
-      <div class="margin__notes"><p>Four steps</p><p>No surprises</p></div>
+      <div class="margin__notes"><p><span class="ink-text" style="--i:8.4">Four steps</span></p><p><span class="ink-text" style="--i:8.8">No surprises</span></p></div>
     </div>
 
     <div>
       <p class="eyebrow"><span class="ink-text" style="--i:0">How it works</span></p>
-      <h2 id="process-title" class="section-title"><span class="ink-text" style="--i:1">Talk, sketch, build, launch.</span></h2>
+      <h2 id="process-title" class="section-title"><span class="ink-text" data-ph="headline = the 4 steps" style="--i:1">Talk, sketch, build, launch.</span></h2>
 
       <div class="route" aria-hidden="true">
         <svg viewBox="0 0 1000 24" preserveAspectRatio="none">
@@ -51,8 +51,8 @@ const steps = [
                 <g class="step__ink">{s.icon.map((d) => <path d={d} class="draw" pathLength="1" style={`--i:${3 + i * 2}`}></path>)}</g>
               </svg>
             </div>
-            <h3 class="step__title"><span class="ink-text" style={`--i:${3 + i * 2}`}>{s.title}</span></h3>
-            <p class="step__text"><span class="ink-text" style={`--i:${4 + i * 2}`}>{s.text}</span></p>
+            <h3 class="step__title"><span class="ink-text inline-ink" data-ph={i === 0 ? 'step' : undefined} style={`--i:${3 + i * 2}`}>{s.title}</span></h3>
+            <p class="step__text"><span class="ink-text" data-ph={i === 0 ? 'one plain sentence' : undefined} style={`--i:${4 + i * 2}`}>{s.text}</span></p>
           </li>
         ))}
       </ol>

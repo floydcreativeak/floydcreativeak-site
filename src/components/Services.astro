@@ -27,13 +27,13 @@ const points = [
     <div class="margin">
       <p class="margin__num" aria-hidden="true">02</p>
       <p class="label">Websites</p>
-      <div class="margin__notes"><p>Static sites</p><p>Designed and built in Kenai</p></div>
+      <div class="margin__notes"><p><span class="ink-text" style="--i:8.4">Static sites</span></p><p><span class="ink-text" style="--i:8.8">Designed and built in Kenai</span></p></div>
     </div>
 
     <div>
       <p class="eyebrow"><span class="ink-text" style="--i:0">What I build</span></p>
-      <h2 id="websites-title" class="section-title"><span class="ink-text" style="--i:1">Simple, fast websites that you own.</span></h2>
-      <p class="lead"><span class="ink-text" style="--i:2">A website shouldn't need constant maintenance to keep running. I build static sites, which essentially means there's no database, no plugins to update, and nothing for anyone to break into.</span></p>
+      <h2 id="websites-title" class="section-title"><span class="ink-text" data-ph="headline, the promise" style="--i:1">Simple, fast websites that you own.</span></h2>
+      <p class="lead"><span class="ink-text" data-ph="what a static site is, plainly" style="--i:2">A website shouldn't need constant maintenance to keep running. I build static sites, which essentially means there's no database, no plugins to update, and nothing for anyone to break into.</span></p>
       <p class="hand-note services__note" aria-hidden="true">4 plain reasons, no jargon</p>
 
       <ul class="points" role="list">
@@ -45,8 +45,8 @@ const points = [
               <path class="draw point__ink" d={p.icon} pathLength="1" style={`--i:${3 + i}`}></path>
             </svg>
             <div class="point__body">
-              <h3 class="point__title"><span class="ink-text" style={`--i:${3 + i}`}>{p.title}</span></h3>
-              <p class="point__text"><span class="ink-text" style={`--i:${4 + i}`}>{p.text}</span></p>
+              <h3 class="point__title"><span class="ink-text inline-ink" data-ph={i === 0 ? 'benefit' : undefined} style={`--i:${3 + i}`}>{p.title}</span></h3>
+              <p class="point__text"><span class="ink-text" data-ph={i === 0 ? 'why it matters' : undefined} style={`--i:${4 + i}`}>{p.text}</span></p>
             </div>
           </li>
         ))}
@@ -55,9 +55,9 @@ const points = [
       <div class="branding ink-box" id="branding" aria-labelledby="branding-title">
         <div class="branding__head">
           <p class="label"><span class="ink-text" style="--i:7">03 · Branding</span></p>
-          <h3 id="branding-title" class="branding__title"><span class="ink-text" style="--i:8">Logos and branding, too.</span></h3>
+          <h3 id="branding-title" class="branding__title"><span class="ink-text" data-ph="2nd service" style="--i:8">Logos and branding, too.</span></h3>
         </div>
-        <p class="branding__text"><span class="ink-text" style="--i:9">Logos and brand identity, built to work on your website, your truck and everywhere in between. A website and a brand that are designed together tend to look like they belong together.</span></p>
+        <p class="branding__text"><span class="ink-text" data-ph="what it covers" style="--i:9">Logos and brand identity, built to work on your website, your truck and everywhere in between. A website and a brand that are designed together tend to look like they belong together.</span></p>
       </div>
     </div>
   </div>
