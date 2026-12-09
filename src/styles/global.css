@@ -340,6 +340,7 @@ a:hover { color: var(--accent-strong); text-decoration-thickness: 2px; }
 .ink-fade {
   transition: opacity var(--ink-dur) ease calc(var(--i, 0) * var(--ink-step));
 }
+.drop { transition: opacity 400ms ease calc(var(--i, 0) * var(--ink-step)), transform 500ms cubic-bezier(.3, 1.4, .5, 1) calc(var(--i, 0) * var(--ink-step)); }
 .ink-box { transition: border-color 600ms ease 300ms, background-color 600ms ease 300ms; }
 .pencil-layer, .hand-note, .paper::before {
   transition: opacity 700ms ease calc(var(--i, 0) * var(--ink-step) + 400ms);
@@ -354,11 +355,12 @@ a:hover { color: var(--accent-strong); text-decoration-thickness: 2px; }
   & .pencil-layer { opacity: 1; }
   & .hand-note { opacity: 1; }
   &.paper::before { opacity: 1; }
+  & .drop { opacity: 0; transform: translateY(-14px); }
   & .ink-box { border-style: dashed; border-color: var(--graphite); background-color: transparent; }
 }
 /* Going back to pencil happens quickly and all at once. */
 [data-sketch][data-state='sketch'] {
-  & .ink-text, & .ink-text::after, & .draw, & .ink-fade, & .pencil-layer, & .hand-note, &.paper::before, & .ink-box {
+  & .ink-text, & .ink-text::after, & .draw, & .ink-fade, & .pencil-layer, & .hand-note, &.paper::before, & .ink-box, & .drop {
     transition-duration: 350ms;
     transition-delay: 0ms;
   }

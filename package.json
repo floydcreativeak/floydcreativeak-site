@@ -18,6 +18,10 @@
     "@fontsource/caveat": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@types/suncalc": "^1.9.2",
-    "d3-geo": "^3.1.2"
+    "@types/topojson-client": "^3.1.5",
+    "d3-geo": "^3.1.2",
+    "topojson-client": "^3.1.0",
+    "topojson-simplify": "^3.0.3",
+    "us-atlas": "^3.0.1"
   }
 }

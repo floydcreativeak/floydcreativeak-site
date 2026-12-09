@@ -14,7 +14,7 @@ npm run dev
 ## How it's put together
 
 - `src/components/`: one file per section. About and Process are marked `data-sketch`: they start as a pencil sketch and ink in when scrolled into view.
-- `src/components/ChartMap.astro`: the flight-log chart, drawn at build time from real airport coordinates (Lambert conformal conic, like a sectional). No map code ships to visitors.
+- `src/components/AlaskaMap.astro` and `Timeline.astro`: the About figure. The state outline is real Census data (us-atlas), simplified and projected at build time, so no map code ships to visitors. Both read from `src/data/places.ts`.
 - `src/scripts/main.ts`: sketch-to-ink, the "Show sketch" switch, light/dark, the mobile menu, and live Kenai daylight (SunCalc).
 - `src/styles/global.css`: colors, type, layout, and the sketch-to-ink system.
 - `public/fonts/`: self-hosted fonts, subset by `scripts/subset-fonts.sh`.
