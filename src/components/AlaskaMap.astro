@@ -1,0 +1,123 @@
+---
+// The state outline is real data (US Census, via the us-atlas package),
+// simplified and projected at build time. Visitors download no map code.
+import { createRequire } from 'node:module';
+import { feature } from 'topojson-client';
+import { presimplify, simplify } from 'topojson-simplify';
+import { geoConicConformal, geoPath, geoGraticule } from 'd3-geo';
+import type { Topology, GeometryCollection } from 'topojson-specification';
+import { places, timeline, HOME, type PlaceId } from '../data/places';
+
+const require = createRequire(import.meta.url);
+const atlas = require('us-atlas/states-10m.json') as Topology<{ states: GeometryCollection<{ name: string }> }>;
+
+const W = 480;
+const H = 330;
+
+const simplified = simplify(presimplify(atlas), 0.01) as typeof atlas;
+const alaska = feature(simplified, simplified.objects.states).features.find((f) => f.properties.name === 'Alaska')!;
+
+// Fit to the mainland and nearby islands; the far Aleutians run off the frame.
+const frame = { type: 'MultiPoint' as const, coordinates: [[-168.5, 71.4], [-141, 71], [-130, 54.7], [-163, 54.3], [-168.5, 60]] };
+const projection = geoConicConformal()
+  .parallels([55, 65])
+  .rotate([154, 0])
+  .fitExtent([[18, 16], [W - 18, H - 16]], frame)
+  .clipExtent([[1, 1], [W - 1, H - 1]]);
+const path = geoPath(projection).digits(1);
+
+const polygons = alaska.geometry.type === 'MultiPolygon' ? alaska.geometry.coordinates : [alaska.geometry.coordinates];
+const outline = path({ type: 'MultiPolygon', coordinates: polygons.filter((p) => path.area({ type: 'Polygon', coordinates: p }) > 6) }) ?? '';
+const grid = geoGraticule().extent([[-180, 50], [-128, 73]]).step([10, 5]).lines().map((g) => path(g)).filter(Boolean) as string[];
+
+const f = (n: number) => Math.round(n * 10) / 10;
+const yearsAt = (id: PlaceId) => timeline.filter((t) => t.place === id).map((t) => t.year);
+
+// Label placement, in px from the pin's point. Anchorage sits close to the
+// Peninsula, so its label is pulled out with a leader line.
+const layout: Record<PlaceId, { dx: number; dy: number; anchor: 'start' | 'middle' | 'end'; leader?: [number, number] }> = {
+  kenai: { dx: 34, dy: 62, anchor: 'start', leader: [30, 50] },
+  aniak: { dx: 0, dy: 22, anchor: 'middle' },
+  valdez: { dx: 12, dy: 14, anchor: 'start' },
+  nome: { dx: 12, dy: 12, anchor: 'start' },
+  anchorage: { dx: 30, dy: -26, anchor: 'start', leader: [26, -22] },
+};
+
+const pins = (Object.keys(places) as PlaceId[]).map((id, i) => {
+  const [x, y] = projection([places[id].lon, places[id].lat]) as [number, number];
+  return { id, ...places[id], ...layout[id], x: f(x), y: f(y), home: id === HOME, years: yearsAt(id), i };
+});
+// Draw home last so it sits on top.
+pins.sort((a, b) => Number(a.home) - Number(b.home));
+
+const awayNames = pins.filter((p) => !p.home).map((p) => p.name);
+---
+<svg class="akmap" viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="akmap-title akmap-desc">
+  <title id="akmap-title">Map of Alaska with a pin in every place Liam has lived</title>
+  <desc id="akmap-desc">Pins in {awayNames.join(', ')}, and a larger home pin on the Kenai Peninsula, where he lived in {yearsAt(HOME).join(', ')}.</desc>
+
+  <!-- Pencil version -->
+  <g class="pencil-layer" aria-hidden="true">
+    <rect x="0.5" y="0.5" width={W - 1} height={H - 1} class="m-pencil" stroke-dasharray="6 5"></rect>
+    <path d={outline} class="m-pencil" stroke-dasharray="4 4"></path>
+    {pins.map((p) => <circle cx={p.x} cy={p.y} r={p.home ? 9 : 5} class="m-pencil m-pencil--pin"></circle>)}
+    {pins.map((p) => <text x={p.x + p.dx} y={p.y + p.dy} text-anchor={p.anchor} class="m-hand">{p.home ? 'home!' : p.name.toLowerCase()}</text>)}
+  </g>
+
+  <!-- Ink version -->
+  <g>
+    <rect x="0.5" y="0.5" width={W - 1} height={H - 1} class="m-frame draw" pathLength="1"></rect>
+    <g class="ink-fade" style="--i:1">{grid.map((d) => <path d={d} class="m-grid"></path>)}</g>
+    <path d={outline} class="m-land-fill ink-fade" style="--i:4"></path>
+    <path d={outline} class="m-land draw" pathLength="1" style="--i:1"></path>
+
+    {pins.map((p) => (
+      <g class={`pin drop${p.home ? ' pin--home' : ''}`} style={`--i:${p.home ? 9 : 5 + p.i * 0.6}`}>
+        {p.home && <circle cx={p.x} cy={p.y} r="18" class="pin__halo"></circle>}
+        {p.leader && <line x1={p.x} y1={p.y} x2={p.x + p.leader[0]} y2={p.y + p.leader[1]} class="pin__leader"></line>}
+        <ellipse cx={p.x} cy={p.y} rx={p.home ? 3.5 : 2.5} ry="1.2" class="pin__shadow"></ellipse>
+        <line x1={p.x} y1={p.y} x2={p.x + 4} y2={p.y - (p.home ? 13 : 10)} class="pin__needle"></line>
+        <circle cx={p.x + 4} cy={p.y - (p.home ? 15 : 12)} r={p.home ? 6.5 : 5} class="pin__head"></circle>
+        <circle cx={p.x + 2.4} cy={p.y - (p.home ? 17 : 13.6)} r={p.home ? 1.8 : 1.4} class="pin__shine"></circle>
+        <text x={p.x + p.dx} y={p.y + p.dy} text-anchor={p.anchor} class={p.home ? 'pin__label pin__label--home' : 'pin__label'}>
+          {p.home ? 'KENAI PENINSULA · HOME' : p.name.toUpperCase()}
+          <tspan x={p.x + p.dx} dy="12" class="pin__years">{p.years.join(' · ')}</tspan>
+        </text>
+      </g>
+    ))}
+  </g>
+</svg>
+
+<style>
+  .akmap { width: 100%; height: auto; overflow: visible; }
+
+  .m-pencil { fill: none; stroke: var(--graphite); stroke-width: 1.1; }
+  .m-pencil--pin { stroke-width: 1.4; }
+  .m-hand { font-family: var(--font-hand); font-size: 17px; fill: var(--graphite-text); }
+
+  .m-frame { fill: none; stroke: var(--text); stroke-width: 1; }
+  .m-grid { fill: none; stroke: var(--grid); stroke-width: 1; }
+  .m-land-fill { fill: var(--surface); stroke: none; }
+  .m-land { fill: none; stroke: var(--text); stroke-width: 1; stroke-linejoin: round; }
+
+  .pin__halo { fill: color-mix(in srgb, var(--spruce) 18%, transparent); stroke: var(--spruce); stroke-width: 1; stroke-dasharray: 2 3; }
+  .pin__leader { stroke: var(--muted); stroke-width: 0.8; }
+  .pin__shadow { fill: rgb(0 0 0 / 0.25); }
+  .pin__needle { stroke: var(--muted); stroke-width: 1.4; stroke-linecap: round; }
+  .pin__head { fill: var(--accent); stroke: color-mix(in srgb, var(--accent) 70%, black); stroke-width: 1; }
+  .pin--home .pin__head { fill: var(--spruce); stroke: color-mix(in srgb, var(--spruce) 70%, black); }
+  .pin__shine { fill: rgb(255 255 255 / 0.55); }
+  .pin__label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    fill: var(--text);
+    paint-order: stroke;
+    stroke: var(--surface);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+  .pin__label--home { font-size: 11.5px; fill: var(--spruce); }
+  .pin__years { font-weight: 400; font-size: 10px; letter-spacing: 0.04em; fill: var(--muted); }
+</style>

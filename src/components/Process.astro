@@ -1,0 +1,88 @@
+---
+const steps = [
+  {
+    title: 'Talk',
+    text: "We start with a conversation about your business, who you're trying to reach, and what the site needs to do.",
+    icon: ['M4 5h16v10H9l-5 4V5z', 'M8 9h8M8 12h5'],
+  },
+  {
+    title: 'Sketch',
+    text: 'I sketch the layout and direction first, so we agree on the structure before anything gets built.',
+    icon: ['M4 20l1-4L16 5l3 3L8 19l-4 1z', 'M14 7l3 3'],
+  },
+  {
+    title: 'Build',
+    text: 'I design and build the site, and you review it along the way.',
+    icon: ['M8 8l-4 4 4 4', 'M16 8l4 4-4 4', 'M13.5 5l-3 14'],
+  },
+  {
+    title: 'Launch',
+    text: 'It goes live on your domain, and you own every file.',
+    icon: ['M6 21V4', 'M6 4h11l-2.5 4L17 12H6'],
+  },
+];
+---
+<section class="section paper" id="process" aria-labelledby="process-title" data-sketch>
+  <div class="wrap notebook">
+    <div class="margin">
+      <p class="margin__num" aria-hidden="true" data-n="04">04</p>
+      <p class="label">Process</p>
+      <div class="margin__notes"><p><span class="ink-text" style="--i:8.4">Four steps</span></p><p><span class="ink-text" style="--i:8.8">No surprises</span></p></div>
+    </div>
+
+    <div>
+      <p class="eyebrow"><span class="ink-text" style="--i:0">How it works</span></p>
+      <h2 id="process-title" class="section-title"><span class="ink-text" data-ph="headline = the 4 steps" style="--i:1">Talk, sketch, build, launch.</span></h2>
+
+      <div class="route" aria-hidden="true">
+        <svg viewBox="0 0 1000 24" preserveAspectRatio="none">
+          <line class="pencil-layer route__pencil" x1="0" y1="12" x2="1000" y2="12"></line>
+          <line class="draw route__ink" x1="0" y1="12" x2="1000" y2="12" pathLength="1" style="--i:2"></line>
+        </svg>
+      </div>
+
+      <ol class="steps" role="list">
+        {steps.map((s, i) => (
+          <li class="step">
+            <div class="step__top">
+              <span class="step__num mono">{String(i + 1).padStart(2, '0')}</span>
+              <svg class="step__icon" viewBox="0 0 24 24" aria-hidden="true">
+                <g class="pencil-layer step__pencil">{s.icon.map((d) => <path d={d}></path>)}</g>
+                <g class="step__ink">{s.icon.map((d) => <path d={d} class="draw" pathLength="1" style={`--i:${3 + i * 2}`}></path>)}</g>
+              </svg>
+            </div>
+            <h3 class="step__title"><span class="ink-text inline-ink" data-ph={i === 0 ? 'step' : undefined} style={`--i:${3 + i * 2}`}>{s.title}</span></h3>
+            <p class="step__text"><span class="ink-text" data-ph={i === 0 ? 'one plain sentence' : undefined} style={`--i:${4 + i * 2}`}>{s.text}</span></p>
+          </li>
+        ))}
+      </ol>
+      <p class="hand-note process__note" aria-hidden="true">step 2 is literally this ↑</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .route { height: 24px; margin-block: 1rem 0.5rem; }
+  .route svg { width: 100%; height: 100%; }
+  .route__pencil { stroke: var(--graphite); stroke-width: 2; stroke-dasharray: 8 8; vector-effect: non-scaling-stroke; }
+  .route__ink { stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
+
+  .steps {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 2.25rem clamp(1.5rem, 3vw, 2.5rem);
+  }
+  @media (min-width: 40rem) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 68rem) { .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+  .step__top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+  .step__num { color: var(--muted); }
+  .step__icon { width: 2.25rem; height: 2.25rem; overflow: visible; }
+  .step__icon path { fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .step__pencil path { stroke: var(--graphite); stroke-dasharray: 2 2.5; }
+  .step__ink path { stroke: var(--accent); }
+  .step__title { font-size: var(--step-2); margin-bottom: 0.6rem; }
+  .step__text { color: var(--text-2); }
+  .process__note { margin-top: 2rem; transform: rotate(-1.5deg); }
+</style>

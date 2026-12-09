@@ -1,0 +1,15 @@
+---
+const year = new Date().getFullYear();
+---
+<footer class="footer" data-sketch>
+  <div class="wrap footer__inner">
+    <p><span class="ink-text inline-ink" data-ph="copyright" style="--i:0">© {year} Floyd Creative LLC</span></p>
+    <p class="mono footer__weight"><span class="ink-text" data-ph="site size" style="--i:1">This entire site is %%SITE_WEIGHT%% KB, every file included.</span> <span class="ink-text" data-ph="page size vs. the average" style="--i:2">A first visit loads about %%PAGE_WEIGHT%% KB of it. The median web page alone is over 2 MB.</span></p>
+  </div>
+</footer>
+
+<style>
+  .footer { border-top: 1px solid var(--rule); padding-block: 2rem 2.5rem; color: var(--muted); font-size: 0.9rem; }
+  .footer__inner { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-content: space-between; }
+  .footer__weight { font-size: 0.8rem; display: grid; gap: 0.2rem; }
+</style>

@@ -1,0 +1,150 @@
+---
+import { letters, mark } from '../data/logo';
+---
+<section class="hero paper" id="top" aria-labelledby="hero-title" data-sketch>
+  <div class="wrap notebook">
+    <div class="margin">
+      <p class="label">Field log</p>
+      <div class="margin__notes">
+        <p><span class="ink-text" style="--i:6">Floyd Creative LLC</span></p>
+        <p><span class="ink-text" style="--i:6.5">Kenai, Alaska</span></p>
+        <p><span class="ink-text" style="--i:7">60.55° N<br />151.26° W</span></p>
+      </div>
+    </div>
+
+    <div class="hero__grid">
+      <div class="hero__main">
+        <div class="hero__logo-wrap">
+          <svg class="hero__logo" viewBox="0 0 452 286" role="img" aria-label="Floyd Creative">
+            <g class="pencil-layer hero__logo-pencil" aria-hidden="true">
+              <path d={mark}></path>
+              {letters.map((d) => <path d={d}></path>)}
+            </g>
+            <path class="draw-fill" d={mark} pathLength="1" style="--i:0"></path>
+            {letters.map((d, i) => <path class="draw-fill" d={d} pathLength="1" style={`--i:${1 + i * 0.35}`}></path>)}
+          </svg>
+          <p class="hand-note hero__note-logo" aria-hidden="true">logo, peak = pen nib</p>
+        </div>
+        <h1 id="hero-title" class="hero__title"><span class="ink-text" data-ph="the big headline" style="--i:2">Websites built in Kenai, Alaska.</span></h1>
+        <p class="lead"><span class="ink-text" data-ph="what I do, one sentence" style="--i:3.5">I design and build clean, fast websites for small businesses, along with the logos and branding to go with them.</span></p>
+        <div class="hero__actions">
+          <a class="btn btn--solid ink-box" href="#contact"><span class="ink-text inline-ink" data-ph="call to action" style="--i:5">Let's talk</span></a>
+          <a class="btn btn--line ink-box" href="#websites"><span class="ink-text inline-ink" data-ph="2nd button" style="--i:5.5">How it works</span></a>
+        </div>
+      </div>
+
+      <aside class="daylight ink-box" aria-labelledby="daylight-title" data-daylight>
+        <p class="hand-note hero__note-card" aria-hidden="true">live sun, real Kenai time</p>
+        <div class="daylight__head">
+          <h2 id="daylight-title" class="label"><span class="ink-text" data-ph="card title" style="--i:4">Conditions · Kenai</span></h2>
+          <p class="mono daylight__phase"><span class="ink-text" style="--i:4.5" data-phase>60.55° N · 151.26° W</span></p>
+        </div>
+        <div class="daylight__sky ink-box" aria-hidden="true">
+          <svg viewBox="0 0 300 110" preserveAspectRatio="xMidYMid meet">
+            <g class="pencil-layer daylight__pencil">
+              <path d="M20 86 A130 72 0 0 1 280 86"></path>
+              <line x1="6" y1="86" x2="294" y2="86"></line>
+              <circle cx="150" cy="14" r="7"></circle>
+            </g>
+            <g class="ink-fade" style="--i:5">
+              <path class="daylight__arc" d="M20 86 A130 72 0 0 1 280 86" fill="none"></path>
+              <line class="daylight__horizon" x1="6" y1="86" x2="294" y2="86"></line>
+              <g class="daylight__ticks">
+                <line x1="20" y1="82" x2="20" y2="90"></line>
+                <line x1="150" y1="82" x2="150" y2="90"></line>
+                <line x1="280" y1="82" x2="280" y2="90"></line>
+              </g>
+              <circle class="daylight__sun" cx="150" cy="14" r="7" data-sun></circle>
+            </g>
+          </svg>
+        </div>
+        <p class="daylight__now"><span class="ink-text" data-ph="time · sunset countdown" style="--i:5.5" data-now>The sun comes up late and sets early here in winter, and barely sets at all in June.</span></p>
+        <p class="daylight__wx" data-wx hidden>
+          <svg class="daylight__wx-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <g class="pencil-layer daylight__wx-pencil" data-wx-pencil></g>
+            <g class="ink-fade daylight__wx-ink" style="--i:5.8" data-wx-ink></g>
+          </svg>
+          <span class="ink-text inline-ink" data-ph="weather" style="--i:5.8" data-wx-text></span>
+          <span class="daylight__wx-src"><span class="ink-text inline-ink" style="--i:5.9">Kenai airport</span></span>
+        </p>
+        <dl class="daylight__facts">
+          <div><dt><span class="ink-text" style="--i:6">Sunrise</span></dt><dd><span class="ink-text" data-ph="time" style="--i:6" data-sunrise>—</span></dd></div>
+          <div><dt><span class="ink-text" style="--i:6.3">Sunset</span></dt><dd><span class="ink-text" data-ph="time" style="--i:6.3" data-sunset>—</span></dd></div>
+          <div><dt><span class="ink-text" style="--i:6.6">Daylight</span></dt><dd><span class="ink-text" data-ph="hrs" style="--i:6.6" data-length>—</span></dd></div>
+        </dl>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero { padding-block: clamp(3rem, 8vw, 7rem) clamp(4rem, 9vw, 8rem); }
+  .hero__grid {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4rem);
+    align-items: center;
+  }
+  @media (min-width: 64rem) {
+    .hero__grid { grid-template-columns: minmax(0, 1fr) 20rem; }
+  }
+  .hero__logo {
+    width: min(100%, 17rem);
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+    color: var(--text);
+  }
+  .hero__logo-wrap { position: relative; }
+  .hero__logo { overflow: visible; }
+  .hero__logo .draw-fill { fill: currentColor; stroke: currentColor; stroke-width: 1.2; }
+  .hero__logo-pencil path { fill: none; stroke: var(--graphite); stroke-width: 1.4; stroke-dasharray: 5 4; }
+  .hero__note-logo { position: absolute; left: min(18rem, 60vw); top: 40%; transform: rotate(-3deg); }
+  .hero__title {
+    font-size: var(--step-4);
+    max-width: 18ch;
+    margin-bottom: 1.5rem;
+  }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+  .hero__note-card { position: absolute; top: -2.1rem; right: 0.5rem; transform: rotate(-2deg); }
+
+  /* Live daylight card */
+  .daylight {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 1.25rem 1.25rem 1.1rem;
+    display: grid;
+    gap: 0.9rem;
+  }
+  .daylight__head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+  .daylight__phase { color: var(--muted); font-size: 0.75rem; }
+  .daylight__sky {
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: var(--sky);
+    transition: background-color 1.5s ease;
+    padding: 0.5rem 0.75rem 0.25rem;
+  }
+  .daylight__sky svg { width: 100%; height: auto; overflow: visible; }
+  .daylight__arc { stroke: rgb(255 255 255 / 0.6); stroke-width: 1.5; stroke-dasharray: 3 5; }
+  .daylight__horizon, .daylight__ticks line { stroke: rgb(255 255 255 / 0.85); stroke-width: 1.5; }
+  .daylight__sun { fill: #FFF6DC; stroke: rgb(255 255 255 / 0.9); stroke-width: 2; transition: cx 1s ease, cy 1s ease; }
+  .daylight__sun.is-down { fill: transparent; stroke-dasharray: 2 3; }
+  .daylight__pencil * { fill: none; stroke: var(--graphite); stroke-width: 1.4; stroke-dasharray: 4 4; }
+  .daylight__now { font-weight: 600; line-height: 1.4; }
+  .daylight__wx { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-top: -0.35rem; font-size: 0.95rem; }
+  .daylight__wx[hidden] { display: none; }
+  .daylight__wx-icon { width: 1.4rem; height: 1.4rem; flex: none; overflow: visible; }
+  .daylight__wx-icon g { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .daylight__wx-ink { stroke: var(--accent); stroke-width: 1.6; }
+  .daylight__wx-pencil { stroke: var(--graphite); stroke-width: 1.3; stroke-dasharray: 2.5 2.5; }
+  .daylight__wx-src { margin-left: auto; font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .daylight__facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    border-top: 1px solid var(--rule);
+    padding-top: 0.8rem;
+  }
+  .daylight__facts dt { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .daylight__facts dd { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 500; margin: 0; white-space: nowrap; }
+</style>
