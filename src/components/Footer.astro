@@ -4,12 +4,12 @@ const year = new Date().getFullYear();
 <footer class="footer">
   <div class="wrap footer__inner">
     <p>© {year} Floyd Creative LLC</p>
-    <p class="mono footer__weight">This page weighs about %%PAGE_WEIGHT%% KB. The median web page is over 2 MB.</p>
+    <p class="mono footer__weight"><span>This entire site is %%SITE_WEIGHT%% KB, every file included.</span> <span>A first visit loads about %%PAGE_WEIGHT%% KB of it. The median web page alone is over 2 MB.</span></p>
   </div>
 </footer>
 
 <style>
   .footer { border-top: 1px solid var(--rule); padding-block: 2rem 2.5rem; color: var(--muted); font-size: 0.9rem; }
   .footer__inner { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-content: space-between; }
-  .footer__weight { font-size: 0.8rem; }
+  .footer__weight { font-size: 0.8rem; display: grid; gap: 0.2rem; }
 </style>

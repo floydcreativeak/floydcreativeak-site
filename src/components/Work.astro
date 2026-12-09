@@ -6,7 +6,7 @@ const projects = [
   { fig: 'Fig. 4', title: 'Project coming soon', type: 'Branding' },
 ];
 ---
-<section class="section" id="work" aria-labelledby="work-title">
+<section class="section paper" id="work" aria-labelledby="work-title" data-sketch>
   <div class="wrap notebook">
     <div class="margin">
       <p class="margin__num" aria-hidden="true">05</p>
@@ -14,24 +14,32 @@ const projects = [
     </div>
 
     <div>
-      <p class="eyebrow">Selected work</p>
-      <h2 id="work-title" class="section-title">Recent projects.</h2>
+      <p class="eyebrow"><span class="ink-text" style="--i:0">Selected work</span></p>
+      <h2 id="work-title" class="section-title"><span class="ink-text" style="--i:1">Recent projects.</span></h2>
+      <p class="hand-note work__note" aria-hidden="true">real projects go here, 3 across</p>
       <ul class="work" role="list">
-        {projects.map((p) => (
+        {projects.map((p, i) => (
           <li class="work__item">
-            <div class="work__frame" aria-hidden="true">
+            <div class="work__frame ink-box" aria-hidden="true">
               <svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid meet">
-                <rect x="8" y="8" width="144" height="84" rx="3"></rect>
-                <line x1="8" y1="20" x2="152" y2="20"></line>
-                <circle cx="15" cy="14" r="1.6"></circle><circle cx="21" cy="14" r="1.6"></circle><circle cx="27" cy="14" r="1.6"></circle>
-                <rect x="20" y="32" width="60" height="7" rx="1"></rect>
-                <rect x="20" y="45" width="90" height="3" rx="1"></rect>
-                <rect x="20" y="52" width="80" height="3" rx="1"></rect>
-                <rect x="20" y="66" width="28" height="9" rx="1.5"></rect>
+                <g class="pencil-layer work__pencil">
+                  <rect x="8" y="8" width="144" height="84" rx="3"></rect>
+                  <line x1="8" y1="20" x2="152" y2="20"></line>
+                  <path d="M20 30L80 75M80 30L20 75"></path>
+                </g>
+                <g class="work__ink" style={`--i:${2 + i}`}>
+                  <rect class="draw" pathLength="1" x="8" y="8" width="144" height="84" rx="3"></rect>
+                  <line class="draw" pathLength="1" x1="8" y1="20" x2="152" y2="20"></line>
+                  <g class="ink-fade"><circle cx="15" cy="14" r="1.6"></circle><circle cx="21" cy="14" r="1.6"></circle><circle cx="27" cy="14" r="1.6"></circle></g>
+                  <rect class="draw" pathLength="1" x="20" y="32" width="60" height="7" rx="1"></rect>
+                  <rect class="draw" pathLength="1" x="20" y="45" width="90" height="3" rx="1"></rect>
+                  <rect class="draw" pathLength="1" x="20" y="52" width="80" height="3" rx="1"></rect>
+                  <rect class="draw" pathLength="1" x="20" y="66" width="28" height="9" rx="1.5"></rect>
+                </g>
               </svg>
             </div>
-            <p class="label">{p.fig} · {p.type}</p>
-            <h3 class="work__title">{p.title}</h3>
+            <p class="label"><span class="ink-text" style={`--i:${3 + i}`}>{p.fig} · {p.type}</span></p>
+            <h3 class="work__title"><span class="ink-text" style={`--i:${3 + i}`}>{p.title}</span></h3>
           </li>
         ))}
       </ul>
@@ -60,6 +68,10 @@ const projects = [
     margin-bottom: 0.4rem;
   }
   .work__frame svg { width: 70%; }
-  .work__frame rect, .work__frame line, .work__frame circle { fill: none; stroke: currentColor; stroke-width: 1; }
+  .work__frame rect, .work__frame line, .work__frame circle, .work__frame path { fill: none; stroke: currentColor; stroke-width: 1; }
+  .work__pencil { color: var(--graphite); }
+  .work__pencil * { stroke-dasharray: 3 3; }
+  .work__ink :global(.ink-fade) circle { stroke: currentColor; }
+  .work__note { margin: -0.5rem 0 1.5rem; transform: rotate(-1deg); }
   .work__title { font-size: var(--step-1); color: var(--muted); }
 </style>

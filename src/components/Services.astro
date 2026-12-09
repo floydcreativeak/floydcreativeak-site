@@ -22,7 +22,7 @@ const points = [
   },
 ];
 ---
-<section class="section" id="websites" aria-labelledby="websites-title">
+<section class="section paper" id="websites" aria-labelledby="websites-title" data-sketch>
   <div class="wrap notebook">
     <div class="margin">
       <p class="margin__num" aria-hidden="true">02</p>
@@ -31,29 +31,33 @@ const points = [
     </div>
 
     <div>
-      <p class="eyebrow">What I build</p>
-      <h2 id="websites-title" class="section-title">Simple, fast websites that you own.</h2>
-      <p class="lead">A website shouldn't need constant maintenance to keep running. I build static sites, which essentially means there's no database, no plugins to update, and nothing for anyone to break into.</p>
+      <p class="eyebrow"><span class="ink-text" style="--i:0">What I build</span></p>
+      <h2 id="websites-title" class="section-title"><span class="ink-text" style="--i:1">Simple, fast websites that you own.</span></h2>
+      <p class="lead"><span class="ink-text" style="--i:2">A website shouldn't need constant maintenance to keep running. I build static sites, which essentially means there's no database, no plugins to update, and nothing for anyone to break into.</span></p>
+      <p class="hand-note services__note" aria-hidden="true">4 plain reasons, no jargon</p>
 
       <ul class="points" role="list">
         {points.map((p, i) => (
           <li class="point">
             <span class="point__key mono" aria-hidden="true">{String.fromCharCode(97 + i)}.</span>
-            <svg class="point__icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d={p.icon}></path></svg>
+            <svg class="point__icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path class="pencil-layer point__pencil" d={p.icon}></path>
+              <path class="draw point__ink" d={p.icon} pathLength="1" style={`--i:${3 + i}`}></path>
+            </svg>
             <div class="point__body">
-              <h3 class="point__title">{p.title}</h3>
-              <p class="point__text">{p.text}</p>
+              <h3 class="point__title"><span class="ink-text" style={`--i:${3 + i}`}>{p.title}</span></h3>
+              <p class="point__text"><span class="ink-text" style={`--i:${4 + i}`}>{p.text}</span></p>
             </div>
           </li>
         ))}
       </ul>
 
-      <div class="branding" id="branding" aria-labelledby="branding-title">
+      <div class="branding ink-box" id="branding" aria-labelledby="branding-title">
         <div class="branding__head">
-          <p class="label">03 · Branding</p>
-          <h3 id="branding-title" class="branding__title">Logos and branding, too.</h3>
+          <p class="label"><span class="ink-text" style="--i:7">03 · Branding</span></p>
+          <h3 id="branding-title" class="branding__title"><span class="ink-text" style="--i:8">Logos and branding, too.</span></h3>
         </div>
-        <p class="branding__text">Logos and brand identity, built to work on your website, your truck and everywhere in between. A website and a brand that are designed together tend to look like they belong together.</p>
+        <p class="branding__text"><span class="ink-text" style="--i:9">Logos and brand identity, built to work on your website, your truck and everywhere in between. A website and a brand that are designed together tend to look like they belong together.</span></p>
       </div>
     </div>
   </div>
@@ -78,7 +82,10 @@ const points = [
     border-bottom: 1px solid var(--rule);
   }
   .point__key { color: var(--muted); padding-top: 0.15rem; }
-  .point__icon { width: 1.5rem; height: 1.5rem; color: var(--accent); }
+  .point__icon { width: 1.5rem; height: 1.5rem; overflow: visible; }
+  .point__pencil { stroke: var(--graphite); stroke-dasharray: 2 2.5; }
+  .point__ink { stroke: var(--accent); }
+  .services__note { margin-top: 1rem; transform: rotate(-1deg); }
   .point__body { display: grid; gap: 0.3rem; }
   .point__title { font-size: var(--step-1); }
   .point__text { color: var(--text-2); }
