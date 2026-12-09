@@ -1,0 +1,90 @@
+# Pages CMS (https://pagescms.org): a simple editor for the parts of the site
+# that change often. Saving commits to the repo, and the site redeploys.
+media:
+  input: src/content/work/images
+  output: ./images
+content:
+  - name: work
+    label: Work
+    type: collection
+    path: src/content/work
+    filename: "{primary}.md"
+    view:
+      fields: [title, type, year, draft]
+      primary: title
+    fields:
+      - name: title
+        label: Project name
+        type: string
+        required: true
+      - name: type
+        label: Type
+        type: select
+        required: true
+        default: website
+        options:
+          values: [website, branding]
+        description: "Website: the card links to the live site. Branding: the card opens a larger image viewer."
+      - name: year
+        label: Year
+        type: number
+      - name: summary
+        label: One-line summary
+        type: string
+        description: "Who it was for and what you did, e.g. 'A fishing charter in Ninilchik. New site and booking page.'"
+      - name: image
+        label: Main image
+        type: image
+        required: true
+        description: "Websites: a screenshot (16:10 works best). Branding: the logo, on a plain background."
+      - name: alt
+        label: Main image description
+        type: string
+        required: true
+        description: "What the image shows, for people using screen readers."
+      - name: url
+        label: Link to the live site
+        type: string
+        description: "Required for websites. Leave empty for branding."
+      - name: gallery
+        label: More images (branding)
+        type: object
+        list: true
+        description: "Optional extra images shown in the viewer: colors, the logo in use, etc."
+        fields:
+          - name: image
+            label: Image
+            type: image
+            required: true
+          - name: alt
+            label: Description
+            type: string
+            required: true
+      - name: order
+        label: Sort order
+        type: number
+        description: "Lower numbers show first. Leave empty to sort newest year first."
+      - name: draft
+        label: Draft (hidden from the site)
+        type: boolean
+        default: true
+
+  - name: site
+    label: Contact details
+    type: file
+    path: src/data/site.json
+    fields:
+      - name: phone
+        label: Phone
+        type: string
+        required: true
+      - name: email
+        label: Email
+        type: string
+        required: true
+      - name: facebook
+        label: Facebook page link
+        type: string
+      - name: google
+        label: Google business profile link
+        type: string

@@ -1,10 +1,47 @@
 ---
-// TODO: replace these placeholders with real projects (title, type, image, link).
-const projects = [
+// Projects come from src/content/work/*.md (edit them in Pages CMS; see
+// .pages.yml). Websites link out to the live site; branding opens a larger
+// image viewer. With no published projects, three "coming soon" frames show.
+import { getCollection } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../content/work/images/*.{jpg,jpeg,png,webp,avif,gif,svg}', { eager: true });
+const byName = new Map(Object.entries(files).map(([path, mod]) => [path.split('/').pop()!.toLowerCase(), mod.default]));
+function img(ref: string, project: string): ImageMetadata {
+  const found = byName.get(ref.split('/').pop()!.toLowerCase());
+  if (!found) throw new Error(`Work project "${project}": image "${ref}" is not in src/content/work/images/.`);
+  return found;
+}
+// Responsive widths no larger than the original.
+const widths = (src: ImageMetadata, want: number[]) => {
+  const w = want.filter((n) => n < src.width);
+  return [...w, Math.min(src.width, want.at(-1)!)];
+};
+
+const entries = (await getCollection('work', ({ data }) => !data.draft)).sort((a, b) => {
+  const oa = a.data.order ?? Infinity;
+  const ob = b.data.order ?? Infinity;
+  if (oa !== ob) return oa - ob;
+  return (b.data.year ?? 0) - (a.data.year ?? 0) || a.data.title.localeCompare(b.data.title);
+});
+
+const projects = await Promise.all(
+  entries.map(async (e, n) => {
+    const d = e.data;
+    const main = img(d.image, d.title);
+    const views = [{ src: main, alt: d.alt }, ...(d.gallery ?? []).map((g) => ({ src: img(g.image, d.title), alt: g.alt }))];
+    const full = d.type === 'branding' ? (await getImage({ src: main, width: Math.min(main.width, 1600) })).src : '';
+    return { id: e.id, ...d, main, views, full, fig: `Fig. ${n + 2}` };
+  }),
+);
+
+const placeholders = [
   { fig: 'Fig. 2', title: 'Project coming soon', type: 'Website' },
   { fig: 'Fig. 3', title: 'Project coming soon', type: 'Website' },
   { fig: 'Fig. 4', title: 'Project coming soon', type: 'Branding' },
 ];
+const label = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 ---
 <section class="section paper" id="work" aria-labelledby="work-title" data-sketch>
   <div class="wrap notebook">
@@ -17,8 +54,9 @@ const projects = [
       <p class="eyebrow"><span class="ink-text" style="--i:0">Selected work</span></p>
       <h2 id="work-title" class="section-title"><span class="ink-text inline-ink" data-ph="headline" style="--i:1">Recent projects.</span></h2>
       <p class="hand-note work__note" aria-hidden="true">real projects go here, 3 across</p>
+
       <ul class="work" role="list">
-        {projects.map((p, i) => (
+        {projects.length === 0 && placeholders.map((p, i) => (
           <li class="work__item">
             <div class="work__frame ink-box" aria-hidden="true">
               <svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid meet">
@@ -39,12 +77,75 @@ const projects = [
               </svg>
             </div>
             <p class="label"><span class="ink-text" data-ph={i === 0 ? 'fig # + type' : undefined} style={`--i:${3 + i}`}>{p.fig} · {p.type}</span></p>
-            <h3 class="work__title"><span class="ink-text" data-ph={i === 0 ? 'project name' : undefined} style={`--i:${3 + i}`}>{p.title}</span></h3>
+            <h3 class="work__title work__title--soon"><span class="ink-text" data-ph={i === 0 ? 'project name' : undefined} style={`--i:${3 + i}`}>{p.title}</span></h3>
+          </li>
+        ))}
+
+        {projects.map((p, i) => (
+          <li class={`work__item work__item--real work__item--${p.type}`}>
+            <div class="work__frame work__frame--real ink-box">
+              <svg class="pencil-layer work__sketch" viewBox="0 0 160 100" preserveAspectRatio="none" aria-hidden="true">
+                <rect x="1" y="1" width="158" height="98" rx="3"></rect>
+                <path d="M1 1L159 99M159 1L1 99"></path>
+              </svg>
+              <div class="work__zoom">
+              <Image
+                class="work__img ink-fade"
+                style={`--i:${2 + i * 0.5}`}
+                src={p.main}
+                alt=""
+                widths={widths(p.main, [400, 640, 880])}
+                sizes="(min-width: 64rem) 18rem, (min-width: 40rem) 45vw, 92vw"
+                loading="lazy"
+                data-deferred
+              />
+              </div>
+            </div>
+            <p class="label"><span class="ink-text" data-ph={i === 0 ? 'fig # + type' : undefined} style={`--i:${3 + i * 0.5}`}>{p.fig} · {label(p.type)}{p.year ? ` · ${p.year}` : ''}</span></p>
+            <h3 class="work__title">
+              {p.type === 'website' ? (
+                <a class="work__link" href={p.url} target="_blank" rel="noopener">
+                  <span class="ink-text" data-ph={i === 0 ? 'project name' : undefined} style={`--i:${3 + i * 0.5}`}>{p.title}</span>
+                  <span class="visually-hidden">(website, opens in a new tab)</span>
+                </a>
+              ) : (
+                <a class="work__link" href={p.full} data-viewer={`viewer-${p.id}`} aria-haspopup="dialog">
+                  <span class="ink-text" data-ph={i === 0 ? 'project name' : undefined} style={`--i:${3 + i * 0.5}`}>{p.title}</span>
+                  <span class="visually-hidden">(view the {p.views.length > 1 ? 'branding' : 'logo'})</span>
+                </a>
+              )}
+            </h3>
+            {p.summary && <p class="work__summary"><span class="ink-text" data-ph={i === 0 ? 'one line, who + what' : undefined} style={`--i:${3.5 + i * 0.5}`}>{p.summary}</span></p>}
+            <p class="work__cta" aria-hidden="true">
+              <span class="ink-text inline-ink" style={`--i:${4 + i * 0.5}`}>{p.type === 'website' ? 'Visit the site ↗' : `See the ${p.views.length > 1 ? 'branding' : 'logo'} →`}</span>
+            </p>
           </li>
         ))}
       </ul>
     </div>
   </div>
+
+  {projects.filter((p) => p.type === 'branding').map((p) => (
+    <dialog class="viewer" id={`viewer-${p.id}`} aria-labelledby={`viewer-${p.id}-title`}>
+      <div class="viewer__head">
+        <div>
+          <p class="label">{p.fig} · Branding{p.year ? ` · ${p.year}` : ''}</p>
+          <h3 id={`viewer-${p.id}-title`} class="viewer__title">{p.title}</h3>
+          {p.summary && <p class="viewer__summary">{p.summary}</p>}
+        </div>
+        <button class="viewer__close" type="button" data-viewer-close aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+        </button>
+      </div>
+      <div class="viewer__images">
+        {p.views.map((v) => (
+          <figure class="viewer__fig">
+            <Image src={v.src} alt={v.alt} widths={widths(v.src, [640, 1100, 1600])} sizes="(min-width: 60rem) 52rem, 92vw" loading="lazy" data-deferred />
+          </figure>
+        ))}
+      </div>
+    </dialog>
+  ))}
 </section>
 
 <style>
@@ -52,11 +153,11 @@ const projects = [
     list-style: none;
     padding: 0;
     display: grid;
-    gap: 2rem clamp(1.25rem, 2.5vw, 2rem);
+    gap: 2.25rem clamp(1.25rem, 2.5vw, 2rem);
   }
   @media (min-width: 40rem) { .work { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 64rem) { .work { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  .work__item { display: grid; gap: 0.6rem; }
+  .work__item { display: grid; gap: 0.6rem; align-content: start; }
   .work__frame {
     aspect-ratio: 16 / 10;
     border: 1px dashed var(--birch);
@@ -73,5 +174,87 @@ const projects = [
   .work__pencil * { stroke-dasharray: 3 3; }
   .work__ink :global(.ink-fade) circle { stroke: currentColor; }
   .work__note { margin: -0.5rem 0 1.5rem; transform: rotate(-1deg); }
-  .work__title { font-size: var(--step-1); color: var(--muted); }
+  .work__title { font-size: var(--step-1); }
+  .work__title--soon { color: var(--muted); }
+
+  /* Real projects */
+  .work__item--real { position: relative; }
+  .work__frame--real {
+    position: relative;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+  }
+  /* Logos are shown on light paper in both themes, as they were designed. */
+  .work__item--branding .work__frame--real { background: #F3F0E8; }
+  .work__frame .work__sketch { position: absolute; inset: 0.75rem; width: auto; height: auto; color: var(--graphite); }
+  .work__sketch * { stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+  .work__zoom { position: absolute; inset: 0; transition: scale 400ms cubic-bezier(.3, 0, .2, 1); }
+  .work__frame--real :global(.work__img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+  .work__item--branding .work__frame--real :global(.work__img) { object-fit: contain; padding: 12%; }
+  .work__link { color: inherit; text-decoration: none; }
+  .work__link::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: 8px; }
+  .work__link:focus-visible { outline: none; }
+  .work__link:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 6px; }
+  .work__item--real:hover .work__zoom { scale: 1.03; }
+  .work__item--real:hover .work__title { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+  .work__summary { color: var(--muted); line-height: 1.5; }
+  .work__cta { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+
+  /* Image viewer */
+  .viewer {
+    width: min(56rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--text);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .viewer::backdrop { background: rgb(18 28 36 / 0.72); }
+  .viewer[open] { animation: viewer-in 260ms cubic-bezier(.3, 0, .2, 1); }
+  .viewer[open]::backdrop { animation: viewer-fade 260ms ease; }
+  @keyframes viewer-in { from { opacity: 0; translate: 0 12px; } }
+  @keyframes viewer-fade { from { opacity: 0; } }
+  .viewer__head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 1rem;
+    padding: 1.1rem 1.25rem 1rem;
+    background: var(--bg);
+    border-bottom: 1px solid var(--rule);
+  }
+  .viewer__title { font-size: var(--step-1); margin-top: 0.2rem; }
+  .viewer__summary { color: var(--muted); margin-top: 0.3rem; max-width: 60ch; }
+  .viewer__close {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--rule);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .viewer__close:hover { border-color: var(--accent); color: var(--accent); }
+  .viewer__close svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .viewer__images { display: grid; gap: 1.25rem; padding: 1.25rem; }
+  .viewer__fig { margin: 0; border-radius: 8px; overflow: hidden; background: #F3F0E8; display: grid; place-items: center; }
+  .viewer__fig :global(img) { width: 100%; height: auto; max-height: 75dvh; object-fit: contain; }
+  :global(html:has(.viewer[open])) { overflow: hidden; }
 </style>

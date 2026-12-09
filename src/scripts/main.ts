@@ -262,3 +262,21 @@ const startWx = () => {
   'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 3000 }) : setTimeout(go, 1500);
 };
 document.readyState === 'complete' ? startWx() : addEventListener('load', startWx, { once: true });
+
+/* ==========================================================================
+   Work: branding image viewer
+   The card links straight to the full image, so it still works without
+   JavaScript; with it, the link opens a <dialog> instead.
+   ========================================================================== */
+for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-viewer]')) {
+  const dialog = document.getElementById(link.dataset.viewer ?? '') as HTMLDialogElement | null;
+  if (!dialog) continue;
+  link.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    dialog.showModal();
+  });
+  dialog.querySelector('[data-viewer-close]')?.addEventListener('click', () => dialog.close());
+  // A click on the dimmed backdrop (the dialog element itself) closes it.
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+}

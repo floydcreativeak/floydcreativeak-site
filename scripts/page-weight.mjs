@@ -17,9 +17,14 @@ const served = (file, buf = readFileSync(file)) => (TEXT.test(file) ? gzipSync(b
 // Page weight
 let page = served(htmlPath);
 const seen = new Set();
-const refs = [...html.matchAll(/(?:src|href)="(\/[^"#?]+)"/g)].map((m) => m[1]);
+const refs = [...html.matchAll(/(?:src|href)="(\/[^"#?]+)"/g)].map((m) => m[1]).filter((r) => !/\.(webp|jpe?g|png|avif|gif)$/i.test(r));
 const fonts = [...html.matchAll(/url\((?:'|")?(\/fonts\/[^'")]+)/g)].map((m) => m[1]);
-const images = [...html.matchAll(/srcset="([^"]+)"/g)].map((m) => m[1].split(',').map((c) => c.trim().split(/\s+/)[0]).at(-1));
+// Photos: the largest variant of each <img>, except project images (marked
+// data-deferred), which load only when someone scrolls to Work or opens one.
+const images = [...html.matchAll(/<img\b[^>]*>/g)]
+  .map((m) => m[0])
+  .filter((tag) => !/\sdata-deferred\b/.test(tag))
+  .flatMap((tag) => { const s = tag.match(/srcset="([^"]+)"/); return s ? [s[1].split(',').map((c) => c.trim().split(/\s+/)[0]).at(-1)] : []; });
 for (const ref of [...refs, ...fonts, ...images]) {
   if (seen.has(ref)) continue;
   seen.add(ref);
