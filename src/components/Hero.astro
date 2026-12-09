@@ -59,6 +59,14 @@ import { letters, mark } from '../data/logo';
           </svg>
         </div>
         <p class="daylight__now"><span class="ink-text" data-ph="time · sunset countdown" style="--i:5.5" data-now>The sun comes up late and sets early here in winter, and barely sets at all in June.</span></p>
+        <p class="daylight__wx" data-wx hidden>
+          <svg class="daylight__wx-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <g class="pencil-layer daylight__wx-pencil" data-wx-pencil></g>
+            <g class="ink-fade daylight__wx-ink" style="--i:5.8" data-wx-ink></g>
+          </svg>
+          <span class="ink-text inline-ink" data-ph="weather" style="--i:5.8" data-wx-text></span>
+          <span class="daylight__wx-src"><span class="ink-text inline-ink" style="--i:5.9">Kenai airport</span></span>
+        </p>
         <dl class="daylight__facts">
           <div><dt><span class="ink-text" style="--i:6">Sunrise</span></dt><dd><span class="ink-text" data-ph="time" style="--i:6" data-sunrise>—</span></dd></div>
           <div><dt><span class="ink-text" style="--i:6.3">Sunset</span></dt><dd><span class="ink-text" data-ph="time" style="--i:6.3" data-sunset>—</span></dd></div>
@@ -123,6 +131,13 @@ import { letters, mark } from '../data/logo';
   .daylight__sun.is-down { fill: transparent; stroke-dasharray: 2 3; }
   .daylight__pencil * { fill: none; stroke: var(--graphite); stroke-width: 1.4; stroke-dasharray: 4 4; }
   .daylight__now { font-weight: 600; line-height: 1.4; }
+  .daylight__wx { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-top: -0.35rem; font-size: 0.95rem; }
+  .daylight__wx[hidden] { display: none; }
+  .daylight__wx-icon { width: 1.4rem; height: 1.4rem; flex: none; overflow: visible; }
+  .daylight__wx-icon g { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .daylight__wx-ink { stroke: var(--accent); stroke-width: 1.6; }
+  .daylight__wx-pencil { stroke: var(--graphite); stroke-width: 1.3; stroke-dasharray: 2.5 2.5; }
+  .daylight__wx-src { margin-left: auto; font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
   .daylight__facts {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));

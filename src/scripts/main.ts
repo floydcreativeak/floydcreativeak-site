@@ -184,3 +184,81 @@ function updateDaylight() {
 
 updateDaylight();
 setInterval(updateDaylight, 60_000);
+
+/* ==========================================================================
+   Current Kenai weather
+   The latest observation from the National Weather Service station at the
+   Kenai airport (PAEN). Free, no key. Loaded only after the page has settled;
+   if it fails, is slow or is stale, the line simply stays hidden.
+   ========================================================================== */
+const WX_URL = 'https://api.weather.gov/stations/PAEN/observations/latest';
+const WX_CACHE = 'fc-wx';
+const WX_FRESH = 10 * 60_000; // reuse a reading for 10 minutes
+const WX_STALE = 3 * 3600_000; // ignore readings older than 3 hours
+
+type Wx = { text: string; tempF: number | null; at: number };
+
+const CLOUD_HI = 'M7 14h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 14z';
+const ICONS: Record<string, string> = {
+  clear: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  night: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
+  partly: 'M8 2.5v1.2M3.3 4.8l.9.9M2.5 9.5h1.2M10.5 6.4A3.2 3.2 0 0 0 5.2 10M9 20h8a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.5 1.5A2.8 2.8 0 0 0 9 20z',
+  cloud: 'M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z',
+  rain: `${CLOUD_HI}M9 17l-1 3M13 17l-1 3M17 17l-1 3`,
+  snow: `${CLOUD_HI}M9 18h.01M13 18h.01M17 18h.01M11 21h.01M15 21h.01`,
+  storm: `${CLOUD_HI}M13 15.5l-2 3.5h3l-2 3.5`,
+  fog: 'M4 9h16M6 13h12M4 17h16',
+};
+
+function wxKind(text: string): string {
+  const t = text.toLowerCase();
+  if (/thunder/.test(t)) return 'storm';
+  if (/snow|flurr|sleet|ice|freezing|hail/.test(t)) return 'snow';
+  if (/rain|drizzle|shower/.test(t)) return 'rain';
+  if (/fog|mist|haze|smoke/.test(t)) return 'fog';
+  if (/partly|few|scattered/.test(t)) return 'partly';
+  if (/clear|fair|sunny/.test(t)) return card?.querySelector('[data-sun]')?.classList.contains('is-down') ? 'night' : 'clear';
+  return 'cloud';
+}
+
+function showWx(wx: Wx) {
+  const row = card?.querySelector<HTMLElement>('[data-wx]');
+  if (!row || Date.now() - wx.at > WX_STALE) return;
+  const text = wx.text ? wx.text.charAt(0).toUpperCase() + wx.text.slice(1).toLowerCase() : '';
+  const temp = wx.tempF === null ? '' : `${Math.round(wx.tempF)}°F`;
+  const line = [text, temp].filter(Boolean).join(' · ');
+  if (!line) return;
+  const d = ICONS[text ? wxKind(text) : 'cloud'];
+  for (const g of row.querySelectorAll('[data-wx-pencil], [data-wx-ink]')) g.innerHTML = `<path d="${d}"></path>`;
+  const out = row.querySelector('[data-wx-text]');
+  if (out) out.textContent = line;
+  row.hidden = false;
+}
+
+async function loadWx() {
+  if (!card) return;
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(WX_CACHE) ?? 'null') as (Wx & { got: number }) | null;
+    if (cached && Date.now() - cached.got < WX_FRESH) return showWx(cached);
+  } catch { /* ignore a bad cache */ }
+  try {
+    const res = await fetch(WX_URL, { headers: { Accept: 'application/geo+json' }, signal: AbortSignal.timeout(8000) });
+    if (!res.ok) return;
+    const p = (await res.json())?.properties;
+    if (!p) return;
+    const c = typeof p.temperature?.value === 'number' ? p.temperature.value : null;
+    const wx: Wx = {
+      text: typeof p.textDescription === 'string' ? p.textDescription.trim() : '',
+      tempF: c === null ? null : c * 9 / 5 + 32,
+      at: Date.parse(p.timestamp) || 0,
+    };
+    try { sessionStorage.setItem(WX_CACHE, JSON.stringify({ ...wx, got: Date.now() })); } catch { /* private mode */ }
+    showWx(wx);
+  } catch { /* offline, slow or blocked: leave it hidden */ }
+}
+
+const startWx = () => {
+  const go = () => { loadWx(); setInterval(loadWx, 30 * 60_000); };
+  'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 3000 }) : setTimeout(go, 1500);
+};
+document.readyState === 'complete' ? startWx() : addEventListener('load', startWx, { once: true });
