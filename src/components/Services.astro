@@ -1,0 +1,98 @@
+---
+const points = [
+  {
+    title: 'Fast',
+    text: 'Pages load quickly, even on a rural Alaska connection.',
+    icon: 'M13 3L4 14h7l-1 7 9-11h-7l1-7z',
+  },
+  {
+    title: 'Low cost to run',
+    text: 'Hosting is often free or close to it. No monthly page-builder fees.',
+    icon: 'M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 2 2.6 4.5 3 4.5 1.3 4.5 3-2 3-4.5 3-4.5-1.3-4.5-3',
+  },
+  {
+    title: 'Secure',
+    text: 'No database, no plugins to update, and no admin login for anyone to break into.',
+    icon: 'M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z',
+  },
+  {
+    title: 'Yours',
+    text: "You own the files outright. If you ever want to move it, you can.",
+    icon: 'M14.5 9.5a4 4 0 1 1-2.2-3.6M14 10l7 7v3h-3v-2h-2v-2h-2l-1.5-1.5',
+  },
+];
+---
+<section class="section" id="websites" aria-labelledby="websites-title">
+  <div class="wrap notebook">
+    <div class="margin">
+      <p class="margin__num" aria-hidden="true">02</p>
+      <p class="label">Websites</p>
+      <div class="margin__notes"><p>Static sites</p><p>Designed and built in Kenai</p></div>
+    </div>
+
+    <div>
+      <p class="eyebrow">What I build</p>
+      <h2 id="websites-title" class="section-title">Simple, fast websites that you own.</h2>
+      <p class="lead">A website shouldn't need constant maintenance to keep running. I build static sites, which essentially means there's no database, no plugins to update, and nothing for anyone to break into.</p>
+
+      <ul class="points" role="list">
+        {points.map((p, i) => (
+          <li class="point">
+            <span class="point__key mono" aria-hidden="true">{String.fromCharCode(97 + i)}.</span>
+            <svg class="point__icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d={p.icon}></path></svg>
+            <div class="point__body">
+              <h3 class="point__title">{p.title}</h3>
+              <p class="point__text">{p.text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <div class="branding" id="branding" aria-labelledby="branding-title">
+        <div class="branding__head">
+          <p class="label">03 · Branding</p>
+          <h3 id="branding-title" class="branding__title">Logos and branding, too.</h3>
+        </div>
+        <p class="branding__text">Logos and brand identity, built to work on your website, your truck and everywhere in between. A website and a brand that are designed together tend to look like they belong together.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .points {
+    list-style: none;
+    padding: 0;
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--text);
+  }
+  @media (min-width: 40rem) { .points { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(2rem, 4vw, 3.5rem); } }
+  .point {
+    display: grid;
+    grid-template-columns: 2rem 1.75rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    align-items: start;
+    padding-block: 1.4rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .point__key { color: var(--muted); padding-top: 0.15rem; }
+  .point__icon { width: 1.5rem; height: 1.5rem; color: var(--accent); }
+  .point__body { display: grid; gap: 0.3rem; }
+  .point__title { font-size: var(--step-1); }
+  .point__text { color: var(--text-2); }
+
+  .branding {
+    margin-top: clamp(3.5rem, 7vw, 5rem);
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    display: grid;
+    gap: 1rem 3rem;
+  }
+  @media (min-width: 48rem) { .branding { grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); align-items: start; } }
+  .branding__title { font-size: var(--step-2); margin-top: 0.5rem; }
+  .branding__text { color: var(--text-2); max-width: 36rem; }
+</style>

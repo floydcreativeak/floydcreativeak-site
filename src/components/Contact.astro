@@ -1,0 +1,85 @@
+<section class="section" id="contact" aria-labelledby="contact-title">
+  <div class="wrap notebook">
+    <div class="margin">
+      <p class="margin__num" aria-hidden="true">06</p>
+      <p class="label">Contact</p>
+    </div>
+
+    <div class="contact">
+      <div>
+        <p class="eyebrow">Start a project</p>
+        <h2 id="contact-title" class="section-title">Let's talk.</h2>
+        <p class="lead">Pricing depends on the project, so the easiest way to start is a conversation. Call or email, and tell me a little about what you need.</p>
+      </div>
+
+      <ul class="contact__links" role="list">
+        <li>
+          <a class="contact__link" href="tel:+19078310706">
+            <span class="label">Call</span>
+            <span class="contact__value">907-831-0706</span>
+          </a>
+        </li>
+        <li>
+          <a class="contact__link" href="mailto:liam@floydcreativeak.com">
+            <span class="label">Email</span>
+            <span class="contact__value">liam@floydcreativeak.com</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="contact__meta">
+        <p class="mono">Kenai, Alaska · 60.55° N · 151.26° W</p>
+        <ul class="social" role="list">
+          <li>
+            <a href="https://www.facebook.com/floyd.creative/" rel="noopener" aria-label="Floyd Creative on Facebook">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H7.9v3h2.6V21h3z"></path></svg>
+            </a>
+          </li>
+          <li>
+            <a href="https://g.co/kgs/thtZ2AB" rel="noopener" aria-label="Floyd Creative on Google">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3zM12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22zM6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14zM12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.3 3-4.1 5.6-4.1z"></path></svg>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<style>
+  .contact { display: grid; gap: clamp(2.5rem, 5vw, 3.5rem); }
+  .contact__links { list-style: none; padding: 0; display: grid; gap: 1rem; border-top: 1px solid var(--text); }
+  .contact__link {
+    display: grid;
+    gap: 0.3rem;
+    padding-block: 1.25rem;
+    justify-items: start;
+    text-decoration: none;
+    color: var(--text);
+    border-bottom: 1px solid var(--rule);
+    transition: border-color 200ms ease;
+  }
+  .contact__link:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  .contact__value {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--step-2);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+  .contact__meta { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; justify-content: space-between; color: var(--muted); }
+  .social { list-style: none; padding: 0; display: flex; gap: 0.5rem; }
+  .social a {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--rule);
+    border-radius: 50%;
+    color: var(--text);
+  }
+  .social a:hover { color: var(--accent); border-color: var(--accent); }
+  .social svg { width: 1.15rem; height: 1.15rem; }
+
+</style>

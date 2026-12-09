@@ -1,0 +1,120 @@
+---
+import { Image } from 'astro:assets';
+import ChartMap from './ChartMap.astro';
+import liam from '../assets/liam.jpg';
+---
+<section class="section paper" id="about" aria-labelledby="about-title" data-sketch>
+  <div class="wrap notebook">
+    <div class="margin">
+      <p class="margin__num" aria-hidden="true">01</p>
+      <p class="label">About</p>
+      <div class="margin__notes">
+        <p>Lifelong Alaskan</p>
+        <p>Kenai Peninsula<br />Aniak<br />Valdez<br />Nome</p>
+        <p>B.A., UAA</p>
+      </div>
+      <p class="hand-note margin-sketch" aria-hidden="true">margin notes,<br />like a field book</p>
+    </div>
+
+    <div class="about">
+      <div class="about__text">
+        <p class="eyebrow"><span class="ink-text" style="--i:0">Liam Floyd · Floyd Creative</span></p>
+        <div class="about__heading">
+          <p class="hand-note about__struck" aria-hidden="true">Draw your own lines</p>
+          <h2 id="about-title" class="section-title"><span class="ink-text" style="--i:1">Sketchbooks, not coloring books.</span></h2>
+        </div>
+        <div class="prose">
+          <p><span class="ink-text" style="--i:3">I've been making things for as long as I can remember. My dad gave me sketchbooks instead of coloring books, so rather than filling in someone else's lines, I learned to draw my own. That idea has essentially stuck with me ever since.</span></p>
+          <p><span class="ink-text" style="--i:5">I'm a lifelong Alaskan. I've lived on the Kenai Peninsula, in Aniak, Valdez and Nome, and eventually made my way back to Kenai. The Peninsula is home, and the people here are a big part of why I do this work. When I'm not designing, I'm usually outside with my family.</span></p>
+          <p><span class="ink-text" style="--i:7">I have a Bachelor's in Interdisciplinary Studies from UAA, with a concentration in business and design.</span></p>
+        </div>
+        <p class="hand-note about__note-text" aria-hidden="true">three short paragraphs, plain voice</p>
+      </div>
+
+      <div class="about__aside">
+        <div class="photo">
+          <svg class="photo__sketch pencil-layer" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <rect x="0.5" y="0.5" width="99" height="99" vector-effect="non-scaling-stroke"></rect>
+            <path d="M0 0L100 100M100 0L0 100" vector-effect="non-scaling-stroke"></path>
+          </svg>
+          <p class="hand-note photo__note" aria-hidden="true">photo of Liam</p>
+          <div class="photo__img ink-fade" style="--i:2">
+            <Image src={liam} alt="Liam Floyd, smiling, in a dark jacket and a geometric bow tie" widths={[360, 560, 749]} sizes="(min-width: 64rem) 26rem, 100vw" loading="lazy" />
+          </div>
+        </div>
+        <ChartMap />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about {
+    display: grid;
+    gap: clamp(3rem, 6vw, 4.5rem);
+  }
+  @media (min-width: 64rem) {
+    .about { grid-template-columns: minmax(0, 1fr) minmax(0, 27rem); align-items: start; }
+  }
+  .about__text { position: relative; }
+  .about__heading { position: relative; }
+  .about__struck {
+    position: absolute;
+    top: -2.1rem;
+    left: 0;
+    text-decoration: line-through;
+    transform: rotate(-2deg);
+  }
+  .about__note-text { margin-top: 1.5rem; transform: rotate(-1deg); }
+  .margin-sketch { display: none; }
+  @media (min-width: 50rem) { .margin-sketch { display: block; } }
+
+  .about__aside { display: grid; gap: 2.5rem; }
+
+  .photo {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    max-width: 27rem;
+  }
+  .photo__sketch {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--graphite);
+    stroke-width: 1.4;
+    stroke-dasharray: 6 5;
+  }
+  .photo__note {
+    position: absolute;
+    left: 1rem;
+    bottom: 0.75rem;
+    background: var(--bg);
+    padding: 0 0.4rem;
+  }
+  /* Duotone: the black-and-white photo is tinted Inlet navy and Snowpack. */
+  .photo__img {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--photo-dark);
+    isolation: isolate;
+  }
+  .photo__img :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.05);
+  }
+  .photo__img::before,
+  .photo__img::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .photo__img::before { background: var(--photo-dark); mix-blend-mode: lighten; z-index: 1; }
+  .photo__img::after { background: var(--photo-light); mix-blend-mode: multiply; z-index: 2; }
+</style>

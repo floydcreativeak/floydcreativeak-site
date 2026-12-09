@@ -1,0 +1,193 @@
+---
+// Drawn at build time from real coordinates, in the Lambert conformal conic
+// projection that aeronautical sectional charts use. Visitors download no map code.
+import { geoConicConformal, geoPath, geoGraticule, geoDistance } from 'd3-geo';
+
+const W = 480;
+const H = 290;
+const NM_PER_RADIAN = 3440.065;
+const MAG_VARIATION = 14; // approximate magnetic variation at Kenai, degrees east
+
+type Airport = { name: string; ident: string; lon: number; lat: number; home?: boolean; dx: number; dy: number; anchor: 'start' | 'middle' | 'end' };
+const airports: Airport[] = [
+  { name: 'Kenai', ident: 'PAEN', lon: -151.245, lat: 60.573, home: true, dx: 0, dy: 26, anchor: 'middle' },
+  { name: 'Aniak', ident: 'PANI', lon: -159.543, lat: 61.581, dx: 0, dy: 24, anchor: 'middle' },
+  { name: 'Valdez', ident: 'PAVD', lon: -146.248, lat: 61.134, dx: 0, dy: -16, anchor: 'middle' },
+  { name: 'Nome', ident: 'PAOM', lon: -165.445, lat: 64.512, dx: 15, dy: 4, anchor: 'start' },
+];
+const byName = Object.fromEntries(airports.map((a) => [a.name, a]));
+const route = ['Kenai', 'Aniak', 'Valdez', 'Nome', 'Kenai'];
+
+const projection = geoConicConformal()
+  .parallels([55, 65])
+  .rotate([154, 0])
+  .fitExtent([[64, 40], [W - 64, H - 46]], {
+    type: 'MultiPoint',
+    coordinates: airports.map((a) => [a.lon, a.lat]),
+  });
+const path = geoPath(projection);
+const p = (lon: number, lat: number) => projection([lon, lat]) as [number, number];
+const f = (n: number) => Math.round(n * 10) / 10;
+
+// Graticule: parallels every degree, meridians every 4 degrees.
+const grid = geoGraticule().extent([[-180, 56], [-132, 69]]).step([4, 1]).lines()
+  .map((g) => path(g))
+  .filter((d): d is string => Boolean(d));
+
+// Edge labels for the graticule.
+const latLabels: { text: string; x: number; y: number }[] = [];
+for (let lat = 59; lat <= 67; lat++) {
+  for (let lon = -180; lon < -130; lon += 0.1) {
+    const [x, y] = p(lon, lat);
+    if (x >= 4 && y > 12 && y < H - 6) { latLabels.push({ text: `${lat}°N`, x: f(x + 2), y: f(y - 4) }); break; }
+  }
+}
+const lonLabels: { text: string; x: number; y: number }[] = [];
+for (let lon = -176; lon <= -136; lon += 4) {
+  for (let lat = 55; lat < 70; lat += 0.05) {
+    const [x, y] = p(lon, lat);
+    if (y <= H - 6) { if (x > 30 && x < W - 30) lonLabels.push({ text: `${-lon}°W`, x: f(x + 4), y: f(y - 2) }); break; }
+  }
+}
+
+const legs = route.slice(0, -1).map((from, i) => {
+  const a = byName[from];
+  const b = byName[route[i + 1]];
+  const [x1, y1] = p(a.lon, a.lat);
+  const [x2, y2] = p(b.lon, b.lat);
+  const nm = Math.round(geoDistance([a.lon, a.lat], [b.lon, b.lat]) * NM_PER_RADIAN);
+  return { n: i + 1, from: a, to: b, x1: f(x1), y1: f(y1), x2: f(x2), y2: f(y2), mx: f((x1 + x2) / 2), my: f((y1 + y2) / 2), nm };
+});
+const total = legs.reduce((s, l) => s + l.nm, 0);
+
+const points = airports.map((a) => { const [x, y] = p(a.lon, a.lat); return { ...a, x: f(x), y: f(y) }; });
+const home = points[0];
+
+// Compass rose around Kenai, turned to magnetic north.
+const R = 36;
+const rose = Array.from({ length: 36 }, (_, k) => {
+  const deg = k * 10;
+  const a = ((deg + MAG_VARIATION) * Math.PI) / 180;
+  const len = deg % 30 === 0 ? 7 : 3.5;
+  return {
+    x1: f(home.x + R * Math.sin(a)), y1: f(home.y - R * Math.cos(a)),
+    x2: f(home.x + (R - len) * Math.sin(a)), y2: f(home.y - (R - len) * Math.cos(a)),
+  };
+});
+const north = { x: f(home.x + (R + 9) * Math.sin((MAG_VARIATION * Math.PI) / 180)), y: f(home.y - (R + 9) * Math.cos((MAG_VARIATION * Math.PI) / 180) + 3) };
+
+const ticks = [0, 90, 180, 270].map((d) => (d * Math.PI) / 180);
+const routeText = route.join(', ');
+---
+<figure class="chart">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="chart-title chart-desc">
+    <title id="chart-title">Flight log: Kenai and back</title>
+    <desc id="chart-desc">A chart-style map of the places Liam has lived in Alaska, flown as one route: {routeText}. {total.toLocaleString('en-US')} nautical miles in all.</desc>
+    <defs><clipPath id="chart-clip"><rect x="0" y="0" width={W} height={H}></rect></clipPath></defs>
+
+    <!-- Pencil version -->
+    <g class="pencil-layer" aria-hidden="true">
+      <rect x="0.5" y="0.5" width={W - 1} height={H - 1} class="c-pencil" stroke-dasharray="6 5"></rect>
+      <g clip-path="url(#chart-clip)">{grid.map((d) => <path d={d} class="c-pencil" stroke-dasharray="3 5"></path>)}</g>
+      <circle cx={home.x} cy={home.y} r={R} class="c-pencil" stroke-dasharray="2 5"></circle>
+      {legs.map((l) => <line x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} class="c-pencil c-pencil--leg" stroke-dasharray="5 5"></line>)}
+      {points.map((a) => <circle cx={a.x} cy={a.y} r="6" class="c-pencil c-pencil--leg"></circle>)}
+      {points.map((a) => <text x={a.x + a.dx} y={a.y + a.dy} text-anchor={a.anchor} class="c-hand">{a.name.toLowerCase()}</text>)}
+      {legs.map((l) => <text x={l.mx} y={l.my + 6} text-anchor="middle" class="c-hand">{l.n}</text>)}
+    </g>
+
+    <!-- Ink version -->
+    <g class="c-ink">
+      <rect x="0.5" y="0.5" width={W - 1} height={H - 1} class="c-frame draw" pathLength="1"></rect>
+      <g clip-path="url(#chart-clip)">
+        {grid.map((d, i) => <path d={d} class="c-grid draw" pathLength="1" style={`--i:${i % 6}`}></path>)}
+      </g>
+      <g class="ink-fade" style="--i:2">
+        {latLabels.map((l) => <text x={l.x} y={l.y} class="c-edge">{l.text}</text>)}
+        {lonLabels.map((l) => <text x={l.x} y={l.y} class="c-edge">{l.text}</text>)}
+      </g>
+      <g class="ink-fade c-rose" style="--i:3">
+        <circle cx={home.x} cy={home.y} r={R}></circle>
+        {rose.map((t) => <line x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2}></line>)}
+        <text x={north.x} y={north.y} text-anchor="middle" class="c-edge">N</text>
+      </g>
+      {legs.map((l) => <line x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} class="c-leg draw" pathLength="1" style={`--i:${4 + l.n * 2}`}></line>)}
+      {legs.map((l) => (
+        <g class="ink-fade" style={`--i:${5 + l.n * 2}`}>
+          <circle cx={l.mx} cy={l.my} r="9" class="c-legmark"></circle>
+          <text x={l.mx} y={l.my + 3.5} text-anchor="middle" class="c-legnum">{l.n}</text>
+        </g>
+      ))}
+      {points.map((a, i) => (
+        <g class="ink-fade" style={`--i:${4 + i}`}>
+          <circle cx={a.x} cy={a.y} r="5.5" class={a.home ? 'c-apt c-apt--home' : 'c-apt'}></circle>
+          {ticks.map((t) => <line x1={f(a.x + 5.5 * Math.sin(t))} y1={f(a.y - 5.5 * Math.cos(t))} x2={f(a.x + 9.5 * Math.sin(t))} y2={f(a.y - 9.5 * Math.cos(t))} class="c-apt-tick"></line>)}
+          <text x={a.x + a.dx} y={a.y + a.dy} text-anchor={a.anchor} class="c-name">{a.name.toUpperCase()} <tspan class="c-ident">{a.ident}</tspan></text>
+        </g>
+      ))}
+    </g>
+  </svg>
+
+  <table class="navlog">
+    <caption class="visually-hidden">Nav log, Kenai and back</caption>
+    <thead>
+      <tr><th scope="col">Leg</th><th scope="col">Route</th><th scope="col">Distance</th></tr>
+    </thead>
+    <tbody>
+      {legs.map((l) => (
+        <tr>
+          <td><span class="ink-text" style={`--i:${4 + l.n * 2}`}>{String(l.n).padStart(2, '0')}</span></td>
+          <td><span class="ink-text" style={`--i:${4 + l.n * 2}`}>{l.from.ident} → {l.to.ident}</span></td>
+          <td><span class="ink-text" style={`--i:${4 + l.n * 2}`}>{l.nm} NM</span></td>
+        </tr>
+      ))}
+    </tbody>
+    <tfoot>
+      <tr><td></td><th scope="row">Total, Kenai and back</th><td><span class="ink-text" style="--i:13">{total.toLocaleString('en-US')} NM</span></td></tr>
+    </tfoot>
+  </table>
+  <figcaption class="label">Fig. 1 · Flight log, Kenai and back</figcaption>
+</figure>
+
+<style>
+  .chart { display: grid; gap: 0.9rem; }
+  .chart svg { width: 100%; height: auto; overflow: visible; }
+
+  .c-pencil { fill: none; stroke: var(--graphite); stroke-width: 1; }
+  .c-pencil--leg { stroke-width: 1.4; }
+  .c-hand { font-family: var(--font-hand); font-size: 17px; fill: var(--graphite-text); }
+
+  .c-frame { fill: none; stroke: var(--text); stroke-width: 1; }
+  .c-grid { fill: none; stroke: var(--birch); stroke-width: 0.8; }
+  .c-edge { font-family: var(--font-mono); font-size: 9.5px; fill: var(--muted); }
+  .c-rose circle, .c-rose line { fill: none; stroke: var(--birch); stroke-width: 0.9; }
+  .c-leg { stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; }
+  .c-legmark { fill: var(--bg); stroke: var(--accent); stroke-width: 1.3; }
+  .c-legnum { font-family: var(--font-mono); font-size: 10px; font-weight: 500; fill: var(--text); }
+  .c-apt { fill: var(--bg); stroke: var(--text); stroke-width: 1.7; }
+  .c-apt--home { fill: var(--spruce); }
+  .c-apt-tick { stroke: var(--text); stroke-width: 1.7; }
+  .c-name { font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; letter-spacing: 0.06em; fill: var(--text); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+  .c-ident { font-weight: 400; fill: var(--muted); }
+
+  .navlog {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text);
+  }
+  .navlog th { font-weight: 500; text-align: left; }
+  .navlog thead th {
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid var(--text);
+  }
+  .navlog td, .navlog tfoot th { padding: 0.3rem 0; border-bottom: 1px solid var(--rule); }
+  .navlog tfoot td, .navlog tfoot th { border-bottom: 0; font-weight: 500; }
+  .navlog td:first-child { width: 3rem; }
+  .navlog th:last-child, .navlog td:last-child { text-align: right; }
+</style>

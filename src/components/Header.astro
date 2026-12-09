@@ -1,0 +1,157 @@
+---
+import { mark } from '../data/logo';
+
+const links = [
+  { href: '#about', label: 'About' },
+  { href: '#websites', label: 'Websites' },
+  { href: '#process', label: 'Process' },
+  { href: '#work', label: 'Work' },
+  { href: '#contact', label: 'Contact' },
+];
+---
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="#top" aria-label="Floyd Creative, back to top">
+      <svg viewBox="150 0 152 220" aria-hidden="true"><path d={mark} fill="currentColor"></path></svg>
+      <span>Floyd Creative</span>
+    </a>
+
+    <nav class="nav" aria-label="Main">
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-list">
+        <span>Menu</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+      </button>
+      <ul id="nav-list" class="nav__list">
+        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="tools">
+      <button class="tool" type="button" id="sketch-toggle" aria-pressed="false" title="Show the pencil sketch behind this page">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1z"></path><path d="M14 7l3 3"></path></svg>
+        <span class="tool__label">Show sketch</span>
+      </button>
+      <button class="tool" type="button" id="theme-toggle" aria-label="Switch to polar night (dark mode)">
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-top: 3px solid var(--sky);
+    border-bottom: 1px solid var(--rule);
+    transition: border-color 1.5s ease, background-color 600ms ease;
+  }
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 4rem;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--text);
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    font-size: 0.95rem;
+    min-height: 2.75rem;
+  }
+  .brand:hover { color: var(--text); text-decoration: none; }
+  .brand svg { width: 1.5rem; height: auto; }
+
+  .nav { margin-left: auto; position: relative; }
+  .nav__list {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    gap: 0.25rem;
+  }
+  .nav__list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    color: var(--text-2);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    border-radius: var(--radius);
+  }
+  .nav__list a:hover { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); }
+
+  .nav__toggle {
+    display: none;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 0.85rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text);
+    font: 500 0.95rem var(--font-body);
+    cursor: pointer;
+  }
+  .nav__toggle svg { width: 1.15rem; height: 1.15rem; }
+
+  @media (max-width: 52rem) {
+    :global(.js) .nav__toggle { display: inline-flex; }
+    :global(.js) .nav__list {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 0.6rem);
+      min-width: 12rem;
+      flex-direction: column;
+      padding: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      box-shadow: 0 12px 32px rgb(0 0 0 / 0.12);
+    }
+    :global(.js) .nav__list.is-open { display: flex; }
+    .nav__list a { width: 100%; }
+    :global(html:not(.js)) .nav__list { flex-wrap: wrap; }
+  }
+
+  .tools { display: flex; gap: 0.35rem; }
+  .tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0 0.7rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text);
+    font: 500 0.85rem var(--font-body);
+    cursor: pointer;
+    transition: background-color 200ms ease, border-color 200ms ease;
+  }
+  .tool:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
+  .tool svg { width: 1.15rem; height: 1.15rem; }
+  .tool[aria-pressed='true'] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  @media (max-width: 34rem) { .tool__label { display: none; } }
+  :global(html:not(.js)) .tools { display: none; }
+
+  .icon-moon { display: none; }
+  :global([data-theme-current='dark']) .icon-sun { display: none; }
+  :global([data-theme-current='dark']) .icon-moon { display: block; }
+</style>
