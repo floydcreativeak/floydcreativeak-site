@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Your website handbook · Floyd Creative</title>
+<link rel="stylesheet" href="brand.css">
+<style>
+  /* Letter, flowing text, white paper for a home or office printer. Page numbers come from build.mjs. */
+  @page { size: 8.5in 11in; margin: 0.7in 0.75in 0.8in; }
+  body { font-size: 10pt; line-height: 1.5; color: var(--text-2); }
+  .cover { height: 9.3in; display: flex; flex-direction: column; break-after: page; }
+  .cover .logo { width: 1.5in; }
+  .cover .mid { margin-top: auto; }
+  .cover h1 { font-size: 40pt; line-height: 1.02; }
+  .cover h1 em { font-style: normal; color: var(--accent); }
+  .cover .sub { font-size: 12pt; margin-top: 14pt; max-width: 4.6in; }
+  .cover .for { margin-top: 0.9in; border-top: 2px solid var(--text); padding-top: 10pt; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.2in; }
+  .cover .for .label { font-size: 7pt; }
+  .cover .for p:not(.label) { font-size: 11pt; color: var(--text); margin-top: 3pt; border-bottom: 1px solid var(--rule); min-height: 18pt; }
+  .cover .foot { margin-top: 0.5in; font-size: 8pt; }
+
+  h2 { font-size: 16pt; margin: 22pt 0 6pt; padding-top: 12pt; border-top: 1px solid var(--rule); break-after: avoid; }
+  h2 .num { font-size: 9pt; font-weight: 500; margin-right: 8pt; vertical-align: 2pt; }
+  h2.first { margin-top: 0; }
+  h3 { font-size: 11pt; margin: 12pt 0 4pt; break-after: avoid; }
+  p { margin: 0 0 7pt; }
+  ol, ul { margin: 0 0 8pt 18pt; } li { margin-bottom: 3pt; }
+  ul.dash { margin-left: 0; }
+  .lead { font-size: 11pt; color: var(--text); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3in; break-inside: avoid; }
+  .box { border: 1px solid var(--rule); border-radius: 6px; padding: 10pt 12pt; break-inside: avoid; }
+  .box.yes { border-top: 3px solid var(--spruce); }
+  .box.no { border-top: 3px solid var(--birch); }
+  .box .label { font-size: 7pt; margin-bottom: 5pt; }
+  .tip { background: var(--bg); border-left: 3px solid var(--accent); padding: 8pt 12pt; margin: 8pt 0 10pt; break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 4pt 0 10pt; }
+  th { font-family: 'Plex Mono', monospace; font-weight: 500; font-size: 7pt; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); text-align: left; border-bottom: 1.5px solid var(--text); padding: 4pt 8pt 4pt 0; }
+  td { border-bottom: 1px solid var(--rule); padding: 5pt 8pt 5pt 0; vertical-align: top; }
+  tr { break-inside: avoid; }
+  table.accounts { break-inside: avoid; }
+  td.fill { min-width: 2.2in; }
+  .msg { font-family: 'Inter', sans-serif; border: 1px dashed var(--rule); padding: 9pt 12pt; border-radius: 6px; margin: 4pt 0 10pt; break-inside: avoid; color: var(--text); }
+  .msg .label { font-size: 6.6pt; display: block; margin-bottom: 4pt; }
+  code { font-family: 'Plex Mono', monospace; font-size: 8.6pt; background: var(--bg); padding: 0 3pt; border-radius: 2px; }
+</style></head>
+<body>
+
+<section class="cover">
+  {{LOGO}}
+  <div class="mid">
+    <p class="label" style="font-size:8pt">Your website handbook</p>
+    <h1>Your site,<br>your <em>keys.</em></h1>
+    <p class="sub">How to make everyday changes yourself, what to send my way, and how to keep your accounts safe. Keep this somewhere you'll find it in a year.</p>
+  </div>
+  <div class="for">
+    <div><p class="label">Business</p><p>&nbsp;</p></div>
+    <div><p class="label">Website</p><p>&nbsp;</p></div>
+    <div><p class="label">Launched</p><p>&nbsp;</p></div>
+  </div>
+  <p class="foot mono">Floyd Creative LLC · Kenai, Alaska · floydcreativeak.com</p>
+</section>
+
+<h2 class="first"><span class="num">01</span>How your site works</h2>
+<p class="lead">Your site is a set of files kept in a GitHub account you own. When anything changes, the site rebuilds itself and goes live in about two minutes.</p>
+<p>There's no server to update and no plugins to patch, which is why the site is fast and hard to break. Hosting on GitHub Pages is free. The only thing you pay for every year is your domain name.</p>
+<p>You edit your content through <strong>Pages CMS</strong>, a simple editing screen that signs in with your GitHub account. It shows only the things that are meant to change, such as your hours, services and photos. The design stays put, so nothing you do there can break the layout.</p>
+<p>Every save is recorded with the date and what changed. If something goes wrong, any earlier version can be brought back.</p>
+
+<h2><span class="num">02</span>Making a change</h2>
+<ol>
+  <li>Go to <strong>app.pagescms.org</strong> and choose <strong>Sign in with GitHub</strong>.</li>
+  <li>Open your website from the list.</li>
+  <li>Pick what you want to change from the menu on the left, such as Site details or Services.</li>
+  <li>Make your edit. Each field has a short note under it saying what it's for.</li>
+  <li>Press <strong>Save</strong>. Wait about two minutes, then refresh your site to see it live.</li>
+</ol>
+<div class="tip"><strong>Not showing up?</strong> Wait another minute, then refresh the page while holding Shift. Your browser may be showing a saved copy. If it still isn't there after ten minutes, let me know.</div>
+
+<h3>Adding photos</h3>
+<ul class="dash">
+  <li>Use JPG for photos and PNG for logos or graphics. Phone photos are fine.</li>
+  <li>Keep files under about 2 MB. Huge files slow the site down. Most phones have a "medium" or "large" option when sharing.</li>
+  <li>Fill in the image description every time. Say what's in the photo, like "Crew installing a cedar fence in Soldotna". People using screen readers hear it, and Google reads it too.</li>
+  <li>Only use photos you took or have permission to use. Images pulled from Google can bring copyright claims.</li>
+</ul>
+
+<h2><span class="num">03</span>What you can change, and what to send me</h2>
+<div class="two">
+  <div class="box yes">
+    <p class="label">You can change</p>
+    <ul class="dash">
+      <li>Hours, phone, email and address</li>
+      <li>Services, menu items or prices</li>
+      <li>Photos and their descriptions</li>
+      <li>Reviews and testimonials</li>
+      <li>Posts, news or events, if your site has them</li>
+      <li>Anything else listed in Pages CMS</li>
+    </ul>
+  </div>
+  <div class="box no">
+    <p class="label">Send these to me</p>
+    <ul class="dash">
+      <li>New pages or sections</li>
+      <li>Layout, colors or fonts</li>
+      <li>The menu at the top of the site</li>
+      <li>New features like booking or a shop</li>
+      <li>Anything that looks broken</li>
+      <li>Moving your domain or email</li>
+    </ul>
+  </div>
+</div>
+<p style="margin-top:8pt">When you change your address, phone or hours, change them on your Google Business Profile too. Google trusts businesses whose details match everywhere.</p>
+
+<h2><span class="num">04</span>Keeping your accounts safe</h2>
+<p>A site like yours is very hard to hack directly. The real risks are a lost password or a domain that lapses. Five habits cover almost all of it:</p>
+<ol>
+  <li><strong>Turn on two-step login</strong> for your domain registrar, GitHub, email and Google accounts. Use an authenticator app if offered, rather than text messages.</li>
+  <li><strong>Use a password manager.</strong> Bitwarden is free. Never send passwords by text or email, including to me.</li>
+  <li><strong>Save your recovery codes</strong> somewhere safe and offline, like a printed copy in your files.</li>
+  <li><strong>Keep auto-renew on</strong> for your domain, with a card that won't expire soon. If the domain lapses, your site and email stop working.</li>
+  <li><strong>Remove people who leave.</strong> Former staff or contractors should lose access the day they go.</li>
+</ol>
+<div class="tip"><strong>Watch for scam letters.</strong> Businesses get official-looking mail and emails about "domain renewal" or "search listing" that come from other companies. Only pay renewals through your own registrar's site. When in doubt, ask me.</div>
+
+<div style="break-inside:avoid">
+<h2><span class="num">05</span>Your accounts</h2>
+<p>Fill this in at the handoff. Write down which email each account uses. Don't write passwords here.</p>
+<table class="accounts">
+  <thead><tr><th>Service</th><th>What it's for</th><th>Login email</th><th>Renews</th></tr></thead>
+  <tbody>
+    <tr><td>Domain registrar</td><td>Your web address</td><td class="fill"></td><td></td></tr>
+    <tr><td>GitHub</td><td>Stores and hosts the site</td><td class="fill"></td><td>Free</td></tr>
+    <tr><td>Pages CMS</td><td>Editing</td><td class="fill">Same as GitHub</td><td>Free</td></tr>
+    <tr><td>Web3Forms</td><td>Sends contact form messages to you</td><td class="fill"></td><td>Free</td></tr>
+    <tr><td>Email</td><td>Your business email</td><td class="fill"></td><td></td></tr>
+    <tr><td>Google Business Profile</td><td>Your listing on Google Maps and Search</td><td class="fill"></td><td>Free</td></tr>
+    <tr><td>Google Search Console</td><td>How your site shows up in Google</td><td class="fill"></td><td>Free</td></tr>
+    <tr><td>&nbsp;</td><td></td><td class="fill"></td><td></td></tr>
+    <tr><td>&nbsp;</td><td></td><td class="fill"></td><td></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2><span class="num">06</span>Getting more reviews</h2>
+<p>Reviews do more for a local business on Google than almost anything on the website itself. The trick is asking every time, right after a job goes well. Find your review link in your Google Business Profile under <strong>Ask for reviews</strong>, then use one of these.</p>
+<div class="msg"><span class="label">Text message</span>Thanks again for choosing [Business]. If you have a minute, a quick Google review helps a small business like ours more than you'd think: [review link]</div>
+<div class="msg"><span class="label">Email</span><strong>Subject:</strong> Thanks from [Business]<br><br>Hi [Name],<br><br>Thanks for having us out for [the job]. If you were happy with the work, would you leave a short review on Google? It takes about a minute and helps other people in the area find us.<br><br>[review link]<br><br>Thanks,<br>[Your name]</div>
+<p>Reply to every review, good or bad, briefly and in your own voice. Never offer discounts or gifts in exchange for reviews; it's against Google's rules.</p>
+
+<h2><span class="num">07</span>Getting help</h2>
+<p>For anything on the "send these to me" list, or if something looks wrong, get in touch. Tell me which page, what you expected and what happened instead. A screenshot helps.</p>
+<table>
+  <tbody>
+    <tr><td style="width:1.6in"><span class="label" style="font-size:7pt">Phone</span></td><td class="mono">907-831-0706</td></tr>
+    <tr><td><span class="label" style="font-size:7pt">Email</span></td><td class="mono">liam@floydcreativeak.com</td></tr>
+    <tr><td><span class="label" style="font-size:7pt">Your support</span></td><td>&nbsp;</td></tr>
+    <tr><td><span class="label" style="font-size:7pt">Reply time</span></td><td>&nbsp;</td></tr>
+  </tbody>
+</table>
+<p>You own everything: the domain, the code, the content and the accounts. If you ever move on to someone else, they can pick up right where I left off.</p>
+
+</body></html>

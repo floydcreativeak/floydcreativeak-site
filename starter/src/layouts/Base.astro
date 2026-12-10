@@ -1,0 +1,57 @@
+---
+// Page shell: metadata, social sharing, structured data and a skip link.
+// No styles here on purpose. Each site's design is its own; add a stylesheet
+// import, fonts and theme colors when the design is decided.
+import site from '../data/site.json';
+import LocalBusiness from '../components/LocalBusiness.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Social share image, a path in /public or a full URL. 1200 x 630 works everywhere. */
+  image?: string;
+  /** Keep this page out of search engines. */
+  noindex?: boolean;
+}
+const { title, description = site.description, image, noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const fullTitle = Astro.url.pathname === '/' ? title : `${title} | ${site.name}`;
+const ogImage = image ? new URL(image, Astro.site) : undefined;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <LocalBusiness />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  /* The only global rules: the skip link and a screen-reader-only helper.
+     Restyle freely, but keep both working. */
+  .skip-link { position: absolute; left: 1rem; top: -100px; z-index: 100; padding: 0.5rem 1rem; background: #fff; color: #000; }
+  .skip-link:focus { top: 1rem; }
+  .visually-hidden {
+    position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+</style>

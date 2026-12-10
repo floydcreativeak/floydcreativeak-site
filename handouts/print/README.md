@@ -15,6 +15,9 @@ Finished files are in `pdf/`. The source for each one is in `src/`.
 | `window-sticker.pdf` | 4 × 1.75 in, rounded | 0.125 in | Dark, light, cut line | "Website by Floyd Creative" decal for a client's door or window. Dark for most glass, light for tinted glass. |
 | `client-questionnaire.pdf` | 8.5 × 11 in | None | 17 | The paper version of the client questionnaire at floydcreativeak.com/start/. Generated from `src/data/questionnaire.json`, so edit the questions there and rebuild. |
 | `aframe-sign-24x36.pdf` | 24 × 36 in | 0.125 in | 1 | Insert for a standard A-frame sign. Keeps everything 1.5 in from the edge to clear the frame's lip. Print two for both sides. |
+| `client-handbook.pdf` | 8.5 × 11 in | None | 5 | Give one to each client at handoff. How to edit in Pages CMS, what to send you, account safety, an accounts table to fill in, review request messages. Fill in the cover and the "Your support" and "Reply time" lines per client. |
+| `care-plan.pdf` | 8.5 × 11 in | None | 1 | As-needed hourly vs. monthly care plan. The prices, monthly hours and reply time are left blank: fill them in your design app, or in `src/care-plan.html` and rebuild. |
+| `review-kit.pdf` | 3.5 × 2 in card, 5 × 7 in sign | 0.125 in | Card front, card back, sign | For a **client's** business, not yours: a card to hand customers and a counter sign, both asking for a Google review. Replace `[Business name]` and `[phone]`, recolor to their brand, and put their review QR code in the dashed square (see below). |
 
 The running-costs one-pager is one folder up, at `handouts/Floyd-Creative-Website-Running-Costs.pdf`, and is rebuilt by the same script.
 
@@ -64,3 +67,13 @@ To rebuild just one, add part of its name, for example `node handouts/print/buil
 The pricing figures were last updated in December 2026. When they change, update `handouts/running-costs.html`, `src/trifold-brochure.html`, `src/poster-11x17.html`, `src/postcard-6x4.html` and `src/tearoff-flyer.html`.
 
 The fonts in `fonts/` are licensed under the SIL Open Font License (see `fonts/OFL-LICENSE.txt`).
+
+## Making a client's review QR code
+
+1. In the client's Google Business Profile, choose **Ask for reviews** and copy the link.
+2. Make the QR code (uses the free `segno` Python package: `pip install segno`):
+   ```bash
+   python3 -m segno "https://g.page/r/THEIR-LINK/review" --scale 10 --border 2 -o review-qr.svg
+   ```
+3. Place `review-qr.svg` over the dashed square on the card front and the sign, and delete the square.
+4. Scan the printed proof with a phone before ordering the full run.

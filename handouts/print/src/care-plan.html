@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Care plan · Floyd Creative</title>
+<link rel="stylesheet" href="brand.css">
+<style>
+  /* Letter, one page, no bleed: prints on a home or office printer. Prices are left blank to fill in. */
+  @page { size: 8.5in 11in; margin: 0; }
+  .sheet { width: 8.5in; height: 11in; background: #fff; }
+  .safe { inset: 0.6in 0.7in; display: flex; flex-direction: column; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid var(--text); padding-bottom: 12pt; }
+  header .logo { width: 1.05in; }
+  header .label { font-size: 7.5pt; color: var(--accent); }
+  h1 { font-size: 28pt; line-height: 1.05; margin-top: 4pt; }
+  .lead { font-size: 11pt; color: var(--text); margin: 14pt 0 16pt; max-width: 6in; line-height: 1.5; }
+  .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25in; }
+  .plan { border: 1px solid var(--rule); border-radius: 8px; padding: 14pt 16pt 16pt; }
+  .plan.main { border: 2px solid var(--accent); background: #F7F9FB; }
+  .plan .label { font-size: 7pt; }
+  .plan h2 { font-size: 17pt; margin: 3pt 0 8pt; }
+  .price { display: flex; align-items: baseline; gap: 5pt; border-bottom: 1px solid var(--rule); padding-bottom: 10pt; margin-bottom: 10pt; }
+  .price .blank { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 22pt; color: var(--text); min-width: 1.1in; border-bottom: 1.5px solid var(--text); line-height: 1; }
+  .price .per { font-family: 'Plex Mono', monospace; font-size: 8pt; color: var(--muted); }
+  .plan p { font-size: 9pt; line-height: 1.45; margin-bottom: 8pt; }
+  .plan ul { font-size: 9pt; line-height: 1.45; }
+  .plan li { margin-bottom: 4pt; }
+  h3 { font-size: 11pt; margin: 20pt 0 6pt; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.8pt; }
+  th { font-family: 'Plex Mono', monospace; font-weight: 500; font-size: 7pt; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); text-align: left; border-bottom: 1.5px solid var(--text); padding: 4pt 8pt 4pt 0; }
+  td { border-bottom: 1px solid var(--rule); padding: 5pt 8pt 5pt 0; }
+  td:not(:first-child) { width: 1.7in; }
+  .note { font-size: 8.6pt; line-height: 1.5; margin-top: 12pt; }
+  footer { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; font-size: 7.5pt; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 8pt; }
+  footer .mono { color: var(--text); font-size: 8pt; line-height: 1.6; }
+</style></head>
+<body>
+<section class="sheet"><div class="safe">
+  <header>
+    <div><p class="label">After launch</p><h1>Keeping your site<br>in good shape</h1></div>
+    {{LOGO}}
+  </header>
+
+  <p class="lead">Your site keeps running on its own, and you can edit everyday content yourself. Support covers everything else: design changes, new features, updates and someone keeping an eye on it. Choose whichever fits.</p>
+
+  <div class="plans">
+    <div class="plan">
+      <p class="label">Pay as you go</p>
+      <h2>As needed</h2>
+      <div class="price"><span class="blank">$</span><span class="per">per hour</span></div>
+      <p>For sites that rarely change. You ask, I quote, I do the work.</p>
+      <ul class="dash">
+        <li>Quote before any work starts</li>
+        <li>Billed in 15-minute steps</li>
+        <li>No monthly cost</li>
+        <li>Replies as my schedule allows</li>
+      </ul>
+    </div>
+    <div class="plan main">
+      <p class="label">Month to month</p>
+      <h2>Care plan</h2>
+      <div class="price"><span class="blank">$</span><span class="per">per month</span></div>
+      <p>For businesses that update often or would rather not think about it.</p>
+      <ul class="dash">
+        <li><strong>___ hours</strong> of changes each month</li>
+        <li>Monthly check that the site and form work</li>
+        <li>Updates and security fixes a few times a year</li>
+        <li>Quarterly note on search traffic and what to improve</li>
+        <li>Reply within <strong>___ business days</strong></li>
+        <li>Cancel with 30 days' notice</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>What's covered</h3>
+  <table>
+    <thead><tr><th>Task</th><th>As needed</th><th>Care plan</th></tr></thead>
+    <tbody>
+      <tr><td>Edits in Pages CMS (hours, prices, photos)</td><td>You, free</td><td>You, or I can do them</td></tr>
+      <tr><td>New sections, pages or layout changes</td><td>Quoted</td><td>From monthly hours</td></tr>
+      <tr><td>Software and security updates</td><td>On request</td><td>Included</td></tr>
+      <tr><td>Monthly site and contact form check</td><td>—</td><td>Included</td></tr>
+      <tr><td>Google Search Console and Business Profile review</td><td>—</td><td>Quarterly</td></tr>
+      <tr><td>Domain and account renewal reminders</td><td>—</td><td>Included</td></tr>
+      <tr><td>Big new features (booking, shop, new site section)</td><td>Quoted</td><td>Quoted</td></tr>
+    </tbody>
+  </table>
+
+  <p class="note">Unused care plan hours don't roll over. Your domain, email and any paid services are billed by those companies, not by me. Whichever you choose, you keep full ownership of your site and accounts.</p>
+
+  <footer>
+    <span>Floyd Creative LLC · Kenai, Alaska</span>
+    <span class="mono">907-831-0706 · liam@floydcreativeak.com · floydcreativeak.com</span>
+  </footer>
+</div></section>
+</body></html>

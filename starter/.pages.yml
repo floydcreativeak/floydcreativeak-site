@@ -1,0 +1,79 @@
+# Pages CMS (https://pagescms.org): the editing screen the client signs in to.
+# Only what's listed here shows up there. Saving commits to main and the site
+# rebuilds in about two minutes.
+#
+# This file starts with the settings every site has. Add a collection or file
+# entry for each thing this client should edit (services, menu, team, posts),
+# with a plain-language description on every field.
+media:
+  input: src/assets/uploads
+  output: /src/assets/uploads
+  extensions: [jpg, jpeg, png, webp, svg]
+
+content:
+  - name: site
+    label: Business details
+    type: file
+    path: src/data/site.json
+    format: json
+    fields:
+      - name: name
+        label: Business name
+        type: string
+        required: true
+        description: "Exactly as it appears on your Google Business Profile."
+      - name: description
+        label: Short description
+        type: string
+        description: "One sentence about what you do and where. Shown in Google results and when the site is shared."
+      - name: phone
+        label: Phone
+        type: string
+      - name: email
+        label: Email
+        type: string
+      - name: address
+        label: Address
+        type: object
+        description: "Keep this identical to your Google Business Profile. Leave the street empty if you don't serve customers at an address."
+        fields:
+          - { name: street, label: Street, type: string }
+          - { name: city, label: Town or city, type: string }
+          - { name: region, label: State, type: string }
+          - { name: postalCode, label: ZIP code, type: string }
+          - { name: country, label: Country, type: string, hidden: true }
+      - name: serviceArea
+        label: Area you serve
+        type: string
+        description: "For example: Kenai Peninsula."
+      - name: hours
+        label: Opening hours
+        type: object
+        list: true
+        description: "One row per set of days with the same hours. Leave empty if you're by appointment only."
+        fields:
+          - name: days
+            label: Days
+            type: select
+            options:
+              multiple: true
+              values: [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday]
+          - { name: opens, label: Opens, type: string, description: "24-hour time, like 09:00" }
+          - { name: closes, label: Closes, type: string, description: "24-hour time, like 17:30" }
+      - name: social
+        label: Social and review links
+        type: object
+        fields:
+          - { name: facebook, label: Facebook page, type: string }
+          - { name: instagram, label: Instagram profile, type: string }
+          - { name: google, label: Google Business Profile link, type: string }
+      - name: formKey
+        label: Contact form key
+        type: string
+        description: "Your Web3Forms access key. Messages go to the email you signed up with. It's fine for this to be public."
+      - name: captcha
+        label: Spam check (hCaptcha)
+        type: boolean
+        description: "Only turn on if you're getting spam. Also enable hCaptcha under Block Spam in your Web3Forms dashboard, or messages will fail."
+      - { name: url, label: Website address, type: string, hidden: true }
+      - { name: schemaType, label: Business type for Google, type: string, hidden: true }

@@ -1,0 +1,24 @@
+{
+  "name": "Business Name",
+  "url": "https://example.com",
+  "description": "One sentence about what the business does and where.",
+  "schemaType": "LocalBusiness",
+  "phone": "",
+  "email": "",
+  "address": {
+    "street": "",
+    "city": "",
+    "region": "AK",
+    "postalCode": "",
+    "country": "US"
+  },
+  "serviceArea": "",
+  "hours": [],
+  "social": {
+    "facebook": "",
+    "instagram": "",
+    "google": ""
+  },
+  "formKey": "",
+  "captcha": false
+}
