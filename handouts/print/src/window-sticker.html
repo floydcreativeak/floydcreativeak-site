@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Window sticker · Floyd Creative</title>
+<link rel="stylesheet" href="brand.css">
+<style>
+  /* "Website by Floyd Creative" decal for a client's door or window.
+     4 x 1.75 in with rounded corners, plus 0.125 in bleed.
+     Page 1: dark, for most glass. Page 2: light, for tinted or dark glass.
+     Page 3: the cut line alone, for printers that ask for one. */
+  @page { size: 4.25in 2in; margin: 0; }
+  .sheet { width: 4.25in; height: 2in; background: transparent; }
+  .shape { position: absolute; inset: 0; border-radius: calc(0.2in + var(--bleed)); }
+  .safe { --safe: 0.16in; display: flex; align-items: center; gap: 0.16in; }
+  .mark { width: 0.6in; flex: none; }
+  .txt { flex: 1; border-left: 1px solid var(--rule); padding-left: 0.16in; }
+  .by { font-family: 'Plex Mono', monospace; font-weight: 500; font-size: 7.2pt; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+  .name { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 17pt; letter-spacing: 0.12em; color: var(--text); line-height: 1.15; margin-top: 2pt; }
+  .url { font-family: 'Plex Mono', monospace; font-size: 7.6pt; color: var(--text-2); margin-top: 3pt; }
+
+  .dark .shape { background: var(--text); }
+  .dark .txt { border-color: #3A4A58; }
+  .dark .by { color: var(--sky); }
+  .dark .name { color: var(--bg); }
+  .dark .url { color: #D7DDE2; }
+  .light .shape { background: var(--bg); }
+
+  .cut svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+</style></head>
+<body>
+<section class="sheet dark">
+  <div class="shape"></div>
+  <div class="safe">
+    {{MARK_LIGHT}}
+    <div class="txt">
+      <p class="by">Website by</p>
+      <p class="name">FLOYD CREATIVE</p>
+      <p class="url">floydcreativeak.com</p>
+    </div>
+  </div>
+</section>
+
+<section class="sheet light">
+  <div class="shape"></div>
+  <div class="safe">
+    {{MARK}}
+    <div class="txt">
+      <p class="by">Website by</p>
+      <p class="name">FLOYD CREATIVE</p>
+      <p class="url">floydcreativeak.com</p>
+    </div>
+  </div>
+</section>
+
+<section class="sheet cut">
+  <!-- Units: 1/100 in. Cut line is the 4 x 1.75 in trim, 0.2 in corner radius. -->
+  <svg viewBox="0 0 425 200" xmlns="http://www.w3.org/2000/svg">
+    <rect x="12.5" y="12.5" width="400" height="175" rx="20" fill="none" stroke="#E6007E" stroke-width="0.5"/>
+  </svg>
+</section>
+</body></html>

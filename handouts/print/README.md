@@ -12,6 +12,8 @@ Finished files are in `pdf/`. The source for each one is in `src/`.
 | `poster-11x17.pdf` | 11 × 17 in | 0.125 in | 1 | Tabloid size, for bulletin boards and shop windows. |
 | `postcard-6x4.pdf` | 6 × 4 in | 0.125 in | Front, back | Mailable at the USPS postcard rate. The right half of the back is left clear for the address and stamp. |
 | `sticker-3in.pdf` | 3 in round | 0.125 in | Art, cut line | Page 2 is the cut line on its own, for printers that ask for one. |
+| `window-sticker.pdf` | 4 × 1.75 in, rounded | 0.125 in | Dark, light, cut line | "Website by Floyd Creative" decal for a client's door or window. Dark for most glass, light for tinted glass. |
+| `aframe-sign-24x36.pdf` | 24 × 36 in | 0.125 in | 1 | Insert for a standard A-frame sign. Keeps everything 1.5 in from the edge to clear the frame's lip. Print two for both sides. |
 
 The running-costs one-pager is one folder up, at `handouts/Floyd-Creative-Website-Running-Costs.pdf`, and is rebuilt by the same script.
 
@@ -39,6 +41,14 @@ Colors, from the website:
 | Sky | `#9DB8CC` | The logo mark and accents on dark backgrounds |
 | Spruce | `#4A5D4C` | Small labels |
 | Rule | `#D9D2C3` | Lines and dividers |
+
+### What to expect when you open one
+
+- **Illustrator:** use File > Open, not Place. Multi-page PDFs ask which page to open, so each page opens as its own document.
+- **Affinity Designer or Publisher:** open the PDF directly. If it asks, choose to keep text editable rather than converting it to curves.
+- Text comes in as one text object per line, not as linked text boxes. Short edits like a phone number or price are easy. Rewriting a paragraph means fixing the line breaks by hand, or joining the lines into one text box first.
+- Letter-spaced labels, like `WEBSITES · LOGOS`, may come in as separate characters. Retyping those is usually quicker than editing them.
+- The logo, QR code and shapes come in as editable vectors. Rounded panels and the cut lines are plain paths.
 
 ## Rebuilding from source
 
