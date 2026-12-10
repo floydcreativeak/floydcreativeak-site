@@ -186,28 +186,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
       </form>
     </div>
 
-    <!-- Builder mode, for Liam: open this page with #builder at the end of the address. -->
-    <section class="wrap q-builder" data-builder hidden aria-labelledby="builder-title">
-      <p class="eyebrow">Builder mode</p>
-      <h2 class="q-title" id="builder-title">Claude Code prompt</h2>
-      <p class="q-intro-text">Paste the answers from a client's email (the "Answers (JSON)" part) or load the file they downloaded. With nothing loaded, it uses the answers saved in this browser.</p>
-      <div class="q-builder__load">
-        <label class="q-label" for="builder-json">Client answers</label>
-        <textarea class="q-input mono" id="builder-json" rows="4" placeholder='{"name": "..."}'></textarea>
-        <div class="q-nav">
-          <label class="btn btn--line">Load a file<input type="file" accept=".json,.txt" class="visually-hidden" data-builder-file /></label>
-          <button class="btn btn--line" type="button" data-builder-load>Use pasted answers</button>
-          <button class="btn btn--line" type="button" data-builder-edit>Open in the form</button>
-        </div>
-      </div>
-      <p class="q-status" data-builder-status role="status"></p>
-      <label class="q-label" for="builder-prompt">Prompt</label>
-      <textarea class="q-input mono q-builder__out" id="builder-prompt" rows="24" readonly></textarea>
-      <div class="q-nav">
-        <button class="btn btn--solid" type="button" data-copy="builder-prompt">Copy prompt</button>
-        <button class="btn btn--line" type="button" data-builder-save>Download prompt</button>
-      </div>
-    </section>
   </main>
 </Base>
 
@@ -342,9 +320,4 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .q-status:empty { display: none; }
   .q-status :global(strong) { color: var(--text); }
 
-  .q-builder { margin-top: 4rem; padding-top: 3rem; border-top: 3px solid var(--accent); max-width: 60rem; }
-  .q-builder__load { margin-bottom: 1.5rem; }
-  .q-builder .q-input.mono { font-size: 0.82rem; letter-spacing: 0; line-height: 1.5; }
-  .q-builder__out { min-height: 28rem; }
-  .q-builder label.btn { cursor: pointer; }
 </style>

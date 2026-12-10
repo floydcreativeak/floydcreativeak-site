@@ -1,0 +1,47 @@
+---
+// Shown for any address that doesn't exist. GitHub Pages and Cloudflare both
+// serve dist/404.html automatically.
+import Base from '../layouts/Base.astro';
+import { mark } from '../data/logo';
+import site from '../data/site.json';
+---
+<Base
+  title="Page not found · Floyd Creative"
+  description="This page doesn't exist. Head back to Floyd Creative's home page."
+  noindex
+>
+  <header class="nf-header">
+    <div class="wrap">
+      <a class="nf-brand" href="/">
+        <svg viewBox="150 0 152 220" aria-hidden="true"><path d={mark} fill="currentColor"></path></svg>
+        <span>Floyd Creative</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" class="nf">
+    <div class="wrap nf__inner">
+      <p class="eyebrow">Error 404</p>
+      <h1 class="nf__title">This page isn't here.</h1>
+      <p class="lead">The link may be old, or the address may have a typo. Everything on the site lives on the home page.</p>
+      <div class="nf__actions">
+        <a class="btn btn--solid" href="/">Go to the home page</a>
+        <a class="btn btn--line" href="/#work">See my work</a>
+        <a class="btn btn--line" href="/#contact">Get in touch</a>
+      </div>
+      <p class="nf__contact">Looking for something specific? Call or text <a href={`tel:${site.phone}`}>{site.phone}</a> or email <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .nf-header { border-bottom: 1px solid var(--rule); }
+  .nf-header .wrap { padding-block: 1rem; }
+  .nf-brand { display: inline-flex; align-items: center; gap: 0.6rem; font-family: var(--font-display); font-weight: 700; color: var(--text); text-decoration: none; }
+  .nf-brand svg { width: 1.6rem; height: auto; color: var(--accent); }
+  .nf { min-height: 70vh; display: grid; align-items: center; }
+  .nf__inner { padding-block: clamp(3rem, 10vh, 7rem); max-width: 44rem; }
+  .nf__title { font-size: var(--step-4); margin: 0.4rem 0 1rem; }
+  .nf__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+  .nf__contact { margin-top: 2.5rem; color: var(--text-2); }
+</style>
