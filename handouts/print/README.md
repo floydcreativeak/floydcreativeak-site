@@ -85,7 +85,7 @@ Prices are kept off GitHub. `src/care-plan.html` has placeholders, and the copy 
 To get a priced copy, put `prices.local.json` in this folder (git ignores it):
 
 ```json
-{ "PRICE_HOURLY": "$65", "PRICE_MONTHLY": "$75", "PLAN_HOURS": "1 hour", "REPLY_TIME": "2 business days" }
+{ "PRICE_HOURLY": "$00", "PRICE_MONTHLY": "$00", "PLAN_HOURS": "1 hour", "REPLY_TIME": "2 business days" }
 ```
 
 Then `node handouts/print/build.mjs care-plan` also writes `local/care-plan.pdf` with the prices filled in. The `local/` folder is ignored by git too, so it never gets pushed.
