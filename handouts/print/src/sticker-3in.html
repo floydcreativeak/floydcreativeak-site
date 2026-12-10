@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Sticker 3in · Floyd Creative</title>
+<link rel="stylesheet" href="brand.css">
+<style>
+  /* 3 in round sticker, plus 0.125 in bleed. The dark fill runs past the
+     cut line so a slightly off cut still looks clean. Page 2 is the cut line
+     on its own, for printers that ask for one. */
+  @page { size: 3.25in 3.25in; margin: 0; }
+  .sheet { width: 3.25in; height: 3.25in; background: transparent; }
+  .sheet svg.art { width: 3.25in; height: 3.25in; }
+  .ring { font-family: 'Plex Mono', monospace; font-weight: 500; font-size: 13.2px; letter-spacing: 3.2px; fill: #9DB8CC; }
+</style></head>
+<body>
+<section class="sheet">
+  <!-- Units: 1 unit = 1/100 in. Center 162.5, cut circle radius 150. -->
+  <svg class="art" viewBox="0 0 325 325" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="162.5" cy="162.5" r="162.5" fill="#1E2D3A"/>
+    <circle cx="162.5" cy="162.5" r="104" fill="none" stroke="#3A4A58" stroke-width="1.2"/>
+    <defs><path id="ring" d="M 162.5,162.5 m -121,0 a 121,121 0 1,1 242,0 a 121,121 0 1,1 -242,0"/></defs>
+    <text class="ring"><textPath href="#ring" startOffset="0" textLength="756" lengthAdjust="spacing">FLOYD CREATIVE · WEBSITES · LOGOS · BRANDING · KENAI, ALASKA · </textPath></text>
+    <g transform="translate(162.5 162.5) scale(0.62) translate(-226 -111)">
+      <path d="{{MARK_D}}" fill="#F3F0E8"/>
+    </g>
+  </svg>
+</section>
+<section class="sheet">
+  <svg class="art" viewBox="0 0 325 325" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="162.5" cy="162.5" r="150" fill="none" stroke="#E6007E" stroke-width="0.5"/>
+  </svg>
+</section>
+</body></html>

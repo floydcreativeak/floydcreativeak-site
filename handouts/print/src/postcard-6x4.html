@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Postcard 6x4 · Floyd Creative</title>
+<link rel="stylesheet" href="brand.css">
+<style>
+  /* 6 x 4 in postcard, plus 0.125 in bleed. Mailable at the USPS postcard rate.
+     The right half of the back is kept clear for the address and postage. */
+  @page { size: 6.25in 4.25in; margin: 0; }
+  .sheet { width: 6.25in; height: 4.25in; }
+  .safe { --safe: 0.28in; }
+
+  /* Front */
+  .front .safe { display: flex; flex-direction: column; justify-content: space-between; }
+  .front .logo { width: 0.95in; }
+  .front .top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .front .top .label { font-size: 6.4pt; text-align: right; line-height: 1.7; }
+  .front h1 { font-size: 27pt; line-height: 1.05; }
+  .front h1 em { font-style: normal; color: var(--sky); }
+  .front .row { display: flex; gap: 0.16in; margin-top: 0.2in; }
+  .front .row div { flex: 1; border-top: 1px solid #3A4A58; padding-top: 5pt; }
+  .front .row .big { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 16pt; color: var(--bg); line-height: 1.1; }
+  .front .row .you .big { color: var(--sky); }
+  .front .row .label { font-size: 6pt; }
+  .front .row small { font-size: 6.6pt; display: block; margin-top: 1pt; }
+
+  /* Back */
+  .back .safe { display: grid; grid-template-columns: 2.55in 1fr; gap: 0.25in; }
+  .back .msg { display: flex; flex-direction: column; }
+  .back h2 { font-size: 11pt; line-height: 1.2; margin-bottom: 5pt; }
+  .back p { font-size: 7.4pt; line-height: 1.42; }
+  .back p + p { margin-top: 4pt; }
+  .back .contact { margin-top: auto; display: flex; gap: 9pt; align-items: flex-end; }
+  .back .qr { width: 0.72in; height: 0.72in; flex: none; }
+  .back .contact .mono { font-size: 7pt; line-height: 1.6; color: var(--text); }
+  .back .fine { font-size: 5.6pt; color: var(--muted); margin-top: 6pt; }
+  .back .addr { border-left: 1px solid var(--rule); padding-left: 0.22in; position: relative; }
+  .back .return { font-size: 6.2pt; line-height: 1.45; color: var(--muted); display: flex; gap: 5pt; align-items: flex-start; }
+  .back .return .mark { width: 0.16in; flex: none; }
+  .back .stamp { position: absolute; top: 0; right: 0; width: 0.75in; height: 0.85in; border: 1px dashed #A39E92;
+                 display: grid; place-items: center; font-family: 'Plex Mono', monospace; font-size: 5.6pt; color: #A39E92; text-align: center; letter-spacing: 0.06em; }
+  .back .lines { position: absolute; left: 0.22in; right: 0; bottom: 0.45in; }
+  .back .lines div { border-bottom: 1px solid var(--rule); height: 0.27in; }
+</style></head>
+<body>
+<section class="sheet front dark">
+  <div class="safe">
+    <div class="top">
+      {{LOGO_LIGHT}}
+      <p class="label">Websites · Logos<br>Kenai, Alaska</p>
+    </div>
+    <div>
+      <h1>What does your website cost <em>just to stay online?</em></h1>
+      <div class="row">
+        <div><p class="label">Wix, entry plan</p><p class="big">$204 / yr</p><small>and you design it</small></div>
+        <div class="you"><p class="label">Built by Floyd Creative</p><p class="big">about $11 / yr</p><small>domain only, free hosting</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet back">
+  <div class="safe">
+    <div class="msg">
+      <h2>Simple, fast websites that you own.</h2>
+      <p>I design and build websites for small businesses on the Kenai Peninsula, along with the logos and branding to go with them.</p>
+      <p>Once it's built, there's no monthly plan to keep paying for, and you can still update hours, prices and photos yourself.</p>
+      <div class="contact">
+        {{QR}}
+        <p class="mono">Liam Floyd<br>907-831-0706<br>liam@floydcreativeak.com<br>floydcreativeak.com</p>
+      </div>
+      <p class="fine">Entry plan billed annually. Design work is separate. Pricing last updated December 2026 and may be subject to change.</p>
+    </div>
+    <div class="addr">
+      <div class="return">{{MARK}}<span>Floyd Creative LLC<br>Kenai, AK</span></div>
+      <div class="stamp">PLACE<br>STAMP<br>HERE</div>
+      <div class="lines"><div></div><div></div><div></div></div>
+    </div>
+  </div>
+</section>
+</body></html>

@@ -1,0 +1,247 @@
+{
+  "version": 1,
+  "title": "New website questionnaire",
+  "intro": "This helps me understand your business before we talk about design. It covers everything from what you do to how you'd like the site to feel. Skip anything you're not sure about, and pick \"Not sure\" wherever it shows up. That's what our first conversation is for. It takes about 20 to 30 minutes, and your answers save on this device as you go, so you can come back to it.",
+  "sections": [
+    {
+      "id": "contact",
+      "title": "About you",
+      "intro": "The basics, so I know who I'm talking to.",
+      "questions": [
+        { "id": "name", "type": "text", "label": "Your name", "required": true, "autocomplete": "name" },
+        { "id": "business", "type": "text", "label": "Business name", "required": true, "autocomplete": "organization" },
+        { "id": "email", "type": "email", "label": "Email", "required": true, "autocomplete": "email" },
+        { "id": "phone", "type": "tel", "label": "Phone", "autocomplete": "tel" },
+        { "id": "contactPref", "type": "radio", "label": "Best way to reach you", "options": ["Email", "Phone call", "Text message"] },
+        { "id": "role", "type": "text", "label": "Your role in the business", "placeholder": "Owner, manager, marketing, etc." },
+        { "id": "deciders", "type": "textarea", "label": "Who else will be involved in decisions about the website?", "help": "Partners, family, a board, a manager. It helps to know who needs to see things before they're approved.", "rows": 2 },
+        { "id": "referral", "type": "radio", "label": "How did you hear about Floyd Creative?", "options": ["Referral from someone", "Google search", "Facebook", "Saw a flyer or sign", "Saw a site I built", "Other"], "other": true }
+      ]
+    },
+    {
+      "id": "business",
+      "title": "Your business",
+      "intro": "What you do, where you do it, and what makes you different.",
+      "questions": [
+        { "id": "oneLiner", "type": "textarea", "label": "In a sentence or two, what does your business do?", "required": true, "rows": 2, "placeholder": "e.g. We run half-day and full-day halibut charters out of Homer." },
+        { "id": "offerings", "type": "textarea", "label": "List your main products or services", "help": "One per line is fine. Add prices if they're something you'd want on the site.", "rows": 5 },
+        { "id": "bizType", "type": "checkbox", "label": "How do customers do business with you?", "options": ["They come to a storefront or office", "I go to them (service area)", "Online or by phone", "At events, markets or pop-ups", "By appointment only"] },
+        { "id": "address", "type": "textarea", "label": "Business address, if customers visit you", "rows": 2 },
+        { "id": "serviceArea", "type": "text", "label": "Towns or areas you serve", "placeholder": "e.g. Kenai, Soldotna, Sterling, Kasilof" },
+        { "id": "hours", "type": "textarea", "label": "Hours of operation", "rows": 3 },
+        { "id": "seasonal", "type": "radio", "label": "Is your business seasonal?", "options": ["Year-round, same hours", "Year-round, but hours change by season", "Open part of the year only", "Not sure"] },
+        { "id": "seasonalDetail", "type": "textarea", "label": "When does your season start and end, and what changes?", "rows": 2, "showIf": { "id": "seasonal", "in": ["Year-round, but hours change by season", "Open part of the year only"] } },
+        { "id": "years", "type": "text", "label": "How long have you been in business?" },
+        { "id": "story", "type": "textarea", "label": "How did the business get started?", "help": "A short version is plenty. This often becomes the About page.", "rows": 4 },
+        { "id": "different", "type": "textarea", "label": "What sets you apart from others who do what you do?", "rows": 3 },
+        { "id": "competitors", "type": "list", "label": "Competitors, or businesses like yours", "help": "Their websites help me see what customers are comparing you to.", "fields": ["Name", "Website"], "rows": 3 },
+        { "id": "credentials", "type": "textarea", "label": "Licenses, certifications, awards or memberships worth showing", "placeholder": "e.g. USCG licensed captain, Chamber of Commerce member", "rows": 2 }
+      ]
+    },
+    {
+      "id": "customers",
+      "title": "Your customers",
+      "intro": "A website is for the people visiting it, so this part matters as much as anything about the design.",
+      "questions": [
+        { "id": "idealCustomer", "type": "textarea", "label": "Describe your ideal customer", "help": "Who they are, where they live, what they're looking for when they find you.", "rows": 3 },
+        { "id": "locals", "type": "radio", "label": "Are your customers mostly locals or visitors?", "options": ["Mostly locals", "Mostly visitors and tourists", "A good mix", "Not sure"] },
+        { "id": "ages", "type": "checkbox", "label": "Roughly what ages are they?", "options": ["Under 25", "25 to 40", "40 to 60", "60 and up", "All ages"] },
+        { "id": "findYou", "type": "checkbox", "label": "How do customers find you now?", "options": ["Word of mouth", "Google search", "Google Maps", "Facebook", "Instagram", "Walk-ins and signs", "Repeat customers", "Travel guides or booking sites", "Events and markets", "Ads (print, radio or online)", "Other"], "other": true },
+        { "id": "customerQuestions", "type": "textarea", "label": "What do customers ask you most often?", "help": "These usually become an FAQ, and answering them on the site saves you phone calls.", "rows": 4 },
+        { "id": "hesitation", "type": "textarea", "label": "What makes someone hesitate before choosing you?", "help": "Price, not knowing what to expect, not sure you serve their area, and so on.", "rows": 2 },
+        { "id": "devices", "type": "radio", "label": "How do you think most people will visit the site?", "options": ["Mostly on a phone", "Mostly on a computer", "About even", "Not sure"] },
+        { "id": "a11y", "type": "textarea", "label": "Anything I should know about your customers' needs?", "help": "For example, many older customers, people with low vision, slow rural internet, or customers who speak another language. I build every site to meet accessibility standards, but this helps me go further where it counts.", "rows": 2 },
+        { "id": "languages", "type": "text", "label": "Does the site need to be in any language besides English?" }
+      ]
+    },
+    {
+      "id": "goals",
+      "title": "Goals",
+      "intro": "What the website needs to accomplish for you.",
+      "questions": [
+        { "id": "why", "type": "textarea", "label": "What made you decide to get a website now?", "rows": 3 },
+        { "id": "purpose", "type": "radio", "label": "What's the single most important job of the website?", "options": ["Get people to call or message me", "Get people to book or schedule", "Sell products online", "Show my work or portfolio", "Share information (hours, menu, prices)", "Look credible and established", "Hire staff", "Other"], "other": true },
+        { "id": "actions", "type": "checkbox", "label": "What should visitors do on the site? Pick up to three.", "max": 3, "options": ["Call me", "Send a message or quote request", "Book an appointment or trip", "Buy something", "Visit in person (directions)", "Sign up for a newsletter", "Follow on social media", "Leave a review", "Apply for a job", "Donate", "Other"], "other": true },
+        { "id": "success", "type": "textarea", "label": "Six months after launch, what would make you say the website was worth it?", "rows": 3 },
+        { "id": "notWorking", "type": "textarea", "label": "Is there anything about how you get customers now that isn't working?", "rows": 2 }
+      ]
+    },
+    {
+      "id": "presence",
+      "title": "What you have now",
+      "intro": "Your current website, domain, email and listings. If you're not sure about any of this, that's normal. I can look it up with you.",
+      "questions": [
+        { "id": "hasSite", "type": "radio", "label": "Do you have a website now?", "options": ["Yes", "No", "I used to"] },
+        { "id": "siteUrl", "type": "url", "label": "What's the address?", "placeholder": "https://", "showIf": { "id": "hasSite", "in": ["Yes", "I used to"] } },
+        { "id": "siteBuilt", "type": "radio", "label": "What is it built with?", "options": ["Wix", "Squarespace", "GoDaddy", "WordPress", "Weebly", "Built by a person or company", "Not sure", "Other"], "other": true, "showIf": { "id": "hasSite", "in": ["Yes", "I used to"] } },
+        { "id": "siteLikes", "type": "textarea", "label": "What do you like about your current site?", "rows": 2, "showIf": { "id": "hasSite", "in": ["Yes", "I used to"] } },
+        { "id": "siteDislikes", "type": "textarea", "label": "What don't you like about it?", "rows": 2, "showIf": { "id": "hasSite", "in": ["Yes", "I used to"] } },
+        { "id": "siteKeep", "type": "radio", "label": "Should the text and photos carry over?", "options": ["Keep most of it", "Keep some of it", "Start fresh", "Not sure"], "showIf": { "id": "hasSite", "in": ["Yes", "I used to"] } },
+        { "id": "hasDomain", "type": "radio", "label": "Do you own a domain name?", "help": "Your domain is the address, like yourbusiness.com. It renews every year.", "options": ["Yes", "No", "Not sure"] },
+        { "id": "domain", "type": "text", "label": "What is it?", "showIf": { "id": "hasDomain", "in": ["Yes"] } },
+        { "id": "domainWhere", "type": "radio", "label": "Where is it registered?", "options": ["GoDaddy", "Squarespace (formerly Google Domains)", "Wix", "Namecheap", "Cloudflare", "Network Solutions", "Not sure", "Other"], "other": true, "showIf": { "id": "hasDomain", "in": ["Yes"] } },
+        { "id": "domainLogin", "type": "radio", "label": "Can you log in to that account?", "options": ["Yes", "No, someone else set it up", "Not sure"], "showIf": { "id": "hasDomain", "in": ["Yes"] } },
+        { "id": "domainIdeas", "type": "text", "label": "Any domain names you'd like?", "placeholder": "e.g. kenaicharters.com", "showIf": { "id": "hasDomain", "in": ["No", "Not sure"] } },
+        { "id": "emailNow", "type": "radio", "label": "What email do you use for the business?", "options": ["An address on my domain (you@yourbusiness.com)", "Gmail, Yahoo, Outlook or similar", "Not sure"] },
+        { "id": "emailWant", "type": "radio", "label": "Would you like an email address on your domain?", "options": ["Yes, forwarding to my current inbox is fine", "Yes, a full separate mailbox", "No", "Not sure"], "showIf": { "id": "emailNow", "in": ["Gmail, Yahoo, Outlook or similar", "Not sure"] } },
+        { "id": "gbp", "type": "radio", "label": "Do you have a Google Business Profile?", "help": "That's the listing that shows up on Google Maps and on the right side of search results.", "options": ["Yes, and I can manage it", "Yes, but I can't get into it", "No", "Not sure"] },
+        { "id": "social", "type": "textarea", "label": "Links to your social media and other listings", "help": "Facebook, Instagram, TripAdvisor, Yelp, and so on. One per line.", "rows": 4 },
+        { "id": "tools", "type": "checkbox", "label": "Do you already use any of these?", "help": "If the site should connect to something you already pay for, I'll work with it.", "options": ["Square", "Clover", "Toast", "Shopify", "Etsy", "PayPal or Venmo", "Stripe", "Calendly", "Acuity", "FareHarbor", "Peek", "Checkfront", "Mailchimp", "Constant Contact", "QuickBooks", "Jobber or Housecall Pro", "Other"], "other": true }
+      ]
+    },
+    {
+      "id": "structure",
+      "title": "Size and structure",
+      "intro": "How much the site needs to hold, and how it's organized.",
+      "questions": [
+        { "id": "layout", "type": "radio", "label": "One page or several?", "help": "A single page keeps everything in one scroll, which works well when you offer a few things and want people to call or visit. Several pages give each service its own spot, which helps with Google searches and makes room to grow.", "options": [{ "label": "A single page", "help": "Everything on one scrolling page, with a menu that jumps to each part." }, { "label": "Several pages", "help": "A home page plus separate pages for services, about, contact and so on." }, { "label": "Help me decide" }] },
+        { "id": "pages", "type": "checkbox", "label": "Which of these should the site include?", "help": "As pages or as sections of a single page. Check everything you think you need.", "options": ["Home", "About", "Services", "Individual page for each service", "Products", "Menu", "Pricing", "Gallery or portfolio", "Testimonials or reviews", "FAQ", "Team or staff", "Contact", "Booking", "Events", "Blog or news", "Careers", "Shop", "Policies (privacy, refunds, terms)", "Other"], "other": true },
+        { "id": "serviceCount", "type": "radio", "label": "How many separate services or products would you describe on the site?", "options": ["1 to 3", "4 to 10", "11 to 25", "More than 25", "Not sure"] },
+        { "id": "growth", "type": "textarea", "label": "Do you expect the business to grow or change in the next couple of years?", "help": "New services, a second location, selling online. It's easier to plan room for that now.", "rows": 2 }
+      ]
+    },
+    {
+      "id": "features",
+      "title": "Features",
+      "intro": "What the site needs to do, beyond showing information. Some of these change how the site is built, so it's worth knowing early.",
+      "questions": [
+        { "id": "features", "type": "checkbox", "label": "Which of these do you need?", "options": [
+          { "label": "Contact form" },
+          { "label": "Tap-to-call phone number" },
+          { "label": "Map and directions" },
+          { "label": "Hours, including holiday or seasonal hours" },
+          { "label": "Menu" },
+          { "label": "Price list" },
+          { "label": "Photo gallery" },
+          { "label": "Video" },
+          { "label": "Customer reviews or testimonials" },
+          { "label": "Online booking or scheduling" },
+          { "label": "Online store" },
+          { "label": "Take payments or deposits" },
+          { "label": "Gift cards" },
+          { "label": "Quote or estimate request form" },
+          { "label": "Newsletter sign-up" },
+          { "label": "Events calendar" },
+          { "label": "Blog or news posts" },
+          { "label": "Downloadable files (forms, brochures, menus)" },
+          { "label": "Job applications" },
+          { "label": "Customers upload files or photos" },
+          { "label": "Customer accounts or a members-only area", "help": "Logins need more behind the scenes than my usual sites. Still doable, it just changes the plan and the running cost." },
+          { "label": "Live chat" },
+          { "label": "Other" }
+        ], "other": true },
+        { "id": "bookingDetail", "type": "textarea", "label": "Tell me about booking", "help": "What gets booked, how far ahead, deposits, and any system you already use.", "rows": 3, "showIf": { "id": "features", "in": ["Online booking or scheduling"] } },
+        { "id": "storeSize", "type": "radio", "label": "How many products would you sell online?", "options": ["Under 10", "10 to 50", "50 to 200", "More than 200", "Not sure"], "showIf": { "id": "features", "in": ["Online store"] } },
+        { "id": "storeDetail", "type": "textarea", "label": "Tell me about selling online", "help": "Shipping or local pickup only, sizes and options, taxes, and anything you already sell through.", "rows": 3, "showIf": { "id": "features", "in": ["Online store", "Take payments or deposits", "Gift cards"] } },
+        { "id": "formsDetail", "type": "textarea", "label": "What should your forms ask for?", "help": "For a quote form, what do you need to know to give a price?", "rows": 3, "showIf": { "id": "features", "in": ["Contact form", "Quote or estimate request form", "Job applications"] } },
+        { "id": "featuresOther", "type": "textarea", "label": "Anything else the site should do?", "rows": 2 }
+      ]
+    },
+    {
+      "id": "brand",
+      "title": "Brand and logo",
+      "intro": "What you already have, so the site looks like it belongs to the same business as your sign and your truck.",
+      "questions": [
+        { "id": "logo", "type": "radio", "label": "Do you have a logo?", "options": ["Yes, and I'm happy with it", "Yes, but it could use work", "No", "Not sure"] },
+        { "id": "logoFiles", "type": "checkbox", "label": "What logo files do you have?", "help": "Vector files (AI, EPS, SVG or PDF) stay sharp at any size. If you only have it on a sign or a business card, that's okay.", "options": ["AI, EPS, SVG or PDF", "PNG or JPG", "Only printed on something", "Not sure"], "showIf": { "id": "logo", "in": ["Yes, and I'm happy with it", "Yes, but it could use work"] } },
+        { "id": "brandColors", "type": "text", "label": "Do you have brand colors?", "placeholder": "Names or codes, e.g. forest green and cream, or #2F4F3A", "showIf": { "id": "logo", "in": ["Yes, and I'm happy with it", "Yes, but it could use work"] } },
+        { "id": "brandGuide", "type": "radio", "label": "Do you have a brand or style guide?", "options": ["Yes", "No", "Not sure"] },
+        { "id": "brandingService", "type": "radio", "label": "Are you interested in help with your logo and branding?", "help": "It's a separate, optional service. If you're happy with what you have, I'll build the site around it.", "options": ["Yes", "Maybe, let's talk about it", "No"] }
+      ]
+    },
+    {
+      "id": "feel",
+      "title": "Look and feel",
+      "intro": "There are no wrong answers here. This gives me a starting point before I sketch anything.",
+      "questions": [
+        { "id": "words", "type": "checkbox", "label": "Pick up to five words that describe how the site should feel", "max": 5, "options": ["Friendly", "Trustworthy", "Professional", "Adventurous", "Cozy", "Rugged", "Clean", "Artistic", "Traditional", "Modern", "Fun", "Calm", "Bold", "Premium", "Affordable", "Family-friendly", "Outdoorsy", "Handmade", "Technical", "Local"] },
+        { "id": "sClassic", "type": "scale", "label": "Classic or modern?", "left": "Classic", "right": "Modern" },
+        { "id": "sPlayful", "type": "scale", "label": "Playful or serious?", "left": "Playful", "right": "Serious" },
+        { "id": "sMinimal", "type": "scale", "label": "Simple or detailed?", "left": "Simple, lots of space", "right": "Rich, lots to look at" },
+        { "id": "sRugged", "type": "scale", "label": "Rugged or refined?", "left": "Rugged", "right": "Refined" },
+        { "id": "sLocal", "type": "scale", "label": "Small and local, or big and established?", "left": "Small and local", "right": "Big and established" },
+        { "id": "sQuiet", "type": "scale", "label": "Quiet or loud?", "left": "Quiet, calm", "right": "Loud, energetic" },
+        { "id": "brightness", "type": "radio", "label": "Light or dark?", "options": ["Mostly light", "Mostly dark", "A mix", "No preference"] },
+        { "id": "colorsLike", "type": "text", "label": "Colors you'd like to see" },
+        { "id": "colorsAvoid", "type": "text", "label": "Colors to stay away from" },
+        { "id": "type", "type": "radio", "label": "What kind of lettering fits you?", "options": [{ "label": "Clean and modern", "help": "Simple, straight lettering, like most apps." }, { "label": "Classic", "help": "Lettering with small serifs, like a newspaper or a book." }, { "label": "Bold and chunky", "help": "Strong headlines that stand out." }, { "label": "A bit of handwriting", "help": "Handwritten accents alongside clean text." }, { "label": "No preference" }] },
+        { "id": "imagery", "type": "checkbox", "label": "What kind of imagery fits?", "options": ["Photos of my business and work", "Photos of people and staff", "Alaska scenery", "Product close-ups", "Illustrations or drawings", "Simple icons", "Mostly text, few images"] },
+        { "id": "motion", "type": "radio", "label": "How much movement and animation?", "options": ["None, keep it still", "A little, subtle touches", "Lively", "No preference"] },
+        { "id": "sitesLike", "type": "list", "label": "Websites you like", "help": "They don't have to be in your industry. Tell me what you like about each one: the colors, the layout, how easy it is to use.", "fields": ["Website", "What you like about it"], "rows": 3 },
+        { "id": "sitesDislike", "type": "list", "label": "Websites you don't like", "help": "Just as useful. What should I avoid?", "fields": ["Website", "What you don't like"], "rows": 2 },
+        { "id": "offLimits", "type": "textarea", "label": "Anything that's off-limits?", "help": "Styles, images, words or anything else you never want on your site.", "rows": 2 }
+      ]
+    },
+    {
+      "id": "content",
+      "title": "Words and photos",
+      "intro": "Content is the most common reason website projects run late, so it helps to plan it now.",
+      "questions": [
+        { "id": "writer", "type": "radio", "label": "Who will write the text for the site?", "options": [{ "label": "I'll write it" }, { "label": "I'd like help writing it", "help": "I'll draft it from what you tell me, and you edit." }, { "label": "I already have it" }, { "label": "Not sure" }] },
+        { "id": "existingText", "type": "checkbox", "label": "Do you have any of these I could draw from?", "options": ["Current website text", "Brochures or flyers", "Menus or price lists", "Social media posts", "Google or Facebook reviews", "Grant or business plan writing", "Nothing yet"] },
+        { "id": "tone", "type": "radio", "label": "How should the site sound?", "options": ["Warm and casual, like talking to a neighbor", "Friendly but professional", "Formal and businesslike", "Fun and a little cheeky", "Not sure"] },
+        { "id": "mustSay", "type": "textarea", "label": "What's the one thing every visitor should know about you?", "rows": 2 },
+        { "id": "photos", "type": "checkbox", "label": "What photos do you have?", "help": "Real photos of your business do more for trust than anything else on a website.", "options": ["Professional photos", "Good phone photos", "A few photos, not great", "None yet", "I'd like help getting photos taken", "Stock photos are fine"] },
+        { "id": "video", "type": "radio", "label": "Do you have video?", "options": ["Yes", "No", "I'd like some"] },
+        { "id": "testimonials", "type": "radio", "label": "Do you have customer reviews or testimonials you can use?", "options": ["Yes, written down somewhere", "Yes, on Google or Facebook", "Not yet", "Not sure"] },
+        { "id": "legalPages", "type": "checkbox", "label": "Which policies does the site need?", "help": "If you collect information through a form, a privacy policy is a good idea. I can point you to a starting template, but I can't give legal advice.", "options": ["Privacy policy", "Terms of service", "Refund or cancellation policy", "Waivers or release forms", "Not sure"] },
+        { "id": "contentLink", "type": "url", "label": "Link to a shared folder with logos, photos or documents", "help": "Google Drive, Dropbox or iCloud. Make sure anyone with the link can view it.", "placeholder": "https://" },
+        { "id": "contentReady", "type": "radio", "label": "When could you have your text and photos ready?", "options": ["Already have them", "Within two weeks", "Within a month", "It'll take a while", "Not sure"] }
+      ]
+    },
+    {
+      "id": "updates",
+      "title": "After launch",
+      "intro": "I build sites with a simple editor for the parts that change often. You fill in fields, and the site updates itself. Layout and design stay locked, so nothing you change can break it.",
+      "questions": [
+        { "id": "changes", "type": "checkbox", "label": "What will you want to update yourself?", "options": ["Hours", "Seasonal or holiday hours", "Menu", "Prices", "Specials or announcements", "Events", "Photos", "Products", "Staff", "Reviews and testimonials", "Blog or news posts", "Job postings", "Nothing, I'd rather you handle it"] },
+        { "id": "changeFreq", "type": "radio", "label": "How often will things change?", "options": ["Daily", "Weekly", "Monthly", "A few times a year", "Rarely", "Not sure"] },
+        { "id": "editor", "type": "text", "label": "Who will make updates?", "placeholder": "You, a staff member, a family member" },
+        { "id": "comfort", "type": "radio", "label": "How comfortable are you with technology?", "options": ["Very comfortable", "Comfortable with the basics", "I'd need some help", "I'd rather not touch it"] },
+        { "id": "github", "type": "radio", "label": "The editor uses a free GitHub account to sign in. Is that okay?", "help": "I'll walk you through it. It takes a few minutes.", "options": ["Yes", "I already have one", "I'd rather not", "Not sure"], "showIf": { "id": "comfort", "in": ["Very comfortable", "Comfortable with the basics", "I'd need some help"] } },
+        { "id": "maintenance", "type": "radio", "label": "Would you like me to handle updates for you after launch?", "options": ["Yes, ongoing", "Now and then, as needed", "No, I'll manage", "Not sure"] }
+      ]
+    },
+    {
+      "id": "search",
+      "title": "Getting found",
+      "intro": "Most small businesses get found through Google and Google Maps. A few answers here go a long way.",
+      "questions": [
+        { "id": "searchTerms", "type": "textarea", "label": "What would someone type into Google to find a business like yours?", "help": "Write a few real searches, like \"fishing charter Ninilchik\" or \"wedding cakes Soldotna\".", "rows": 3 },
+        { "id": "reviewSites", "type": "checkbox", "label": "Where do customers leave reviews for you?", "options": ["Google", "Facebook", "TripAdvisor", "Yelp", "Industry sites", "Nowhere yet"] },
+        { "id": "analytics", "type": "radio", "label": "Would you like to see how many people visit the site?", "options": [{ "label": "Yes, simple visitor counts", "help": "Privacy-friendly, with no cookie banner needed." }, { "label": "Yes, detailed (Google Analytics)", "help": "More detail, but it tracks visitors and may need a cookie notice." }, { "label": "No" }, { "label": "Not sure" }] }
+      ]
+    },
+    {
+      "id": "technical",
+      "title": "Rules and requirements",
+      "intro": "Short, but it can change how the site is built.",
+      "questions": [
+        { "id": "sensitive", "type": "checkbox", "label": "Will the site collect any of these?", "options": ["Names and contact info", "Health or medical information", "Financial information", "Information about children", "Photos or files from customers", "None of these"] },
+        { "id": "regulated", "type": "checkbox", "label": "Does your industry have rules about advertising or what you can say online?", "options": ["Alcohol", "Cannabis", "Healthcare", "Firearms", "Financial or insurance", "Real estate", "Guiding, outfitting or charters (licensing)", "Government or grant requirements", "No", "Not sure"] },
+        { "id": "accounts", "type": "radio", "label": "Who should own the accounts (domain, hosting, editor)?", "help": "My recommendation is that you own everything in your name, and I get access to work on it.", "options": ["Me, in my name", "You, on my behalf", "Not sure"] }
+      ]
+    },
+    {
+      "id": "timeline",
+      "title": "Timeline and budget",
+      "intro": "So we can plan something that fits.",
+      "questions": [
+        { "id": "launch", "type": "date", "label": "When would you like the site to launch?" },
+        { "id": "deadline", "type": "textarea", "label": "Is there a hard deadline, and why?", "placeholder": "e.g. Season opens May 15", "rows": 2 },
+        { "id": "budget", "type": "radio", "label": "What budget do you have in mind for the build?", "help": "This doesn't lock anything in. It helps me suggest what makes sense, and what to save for later.", "options": ["Under $1,000", "$1,000 to $2,500", "$2,500 to $5,000", "$5,000 to $10,000", "More than $10,000", "Not sure yet", "I'd rather talk about it"] },
+        { "id": "phases", "type": "radio", "label": "Would you be open to launching a smaller site first and adding to it later?", "options": ["Yes", "No, I'd like it all at once", "Depends on the cost"] },
+        { "id": "meetings", "type": "radio", "label": "How would you like to check in during the project?", "options": ["In person", "Phone calls", "Video calls", "Email is fine", "Whatever works"] }
+      ]
+    },
+    {
+      "id": "anything",
+      "title": "Anything else",
+      "intro": "Last one.",
+      "questions": [
+        { "id": "worries", "type": "textarea", "label": "Is there anything you're worried about with this project?", "help": "Past bad experiences, cost, time, the technology. Better to hear it now.", "rows": 3 },
+        { "id": "extra", "type": "textarea", "label": "Anything else I should know?", "rows": 4 }
+      ]
+    }
+  ]
+}
