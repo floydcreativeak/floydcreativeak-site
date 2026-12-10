@@ -16,7 +16,7 @@ Finished files are in `pdf/`. The source for each one is in `src/`.
 | `client-questionnaire.pdf` | 8.5 × 11 in | None | 17 | The paper version of the client questionnaire at floydcreativeak.com/start/. Generated from `src/data/questionnaire.json`, so edit the questions there and rebuild. |
 | `aframe-sign-24x36.pdf` | 24 × 36 in | 0.125 in | 1 | Insert for a standard A-frame sign. Keeps everything 1.5 in from the edge to clear the frame's lip. Print two for both sides. |
 | `client-handbook.pdf` | 8.5 × 11 in | None | 5 | Give one to each client at handoff. How to edit in Pages CMS, what to send you, account safety, an accounts table to fill in, review request messages. Fill in the cover and the "Your support" and "Reply time" lines per client. |
-| `care-plan.pdf` | 8.5 × 11 in | None | 1 | As-needed hourly ($65/hour) vs. monthly care plan ($75/month with 1 hour of changes). Change the numbers in your design app, or in `src/care-plan.html` and rebuild. |
+| `care-plan.pdf` | 8.5 × 11 in | None | 1 | As-needed hourly vs. monthly care plan. The copy here prints the prices blank; see "Prices" below for the priced copy. |
 | `review-kit.pdf` | 3.5 × 2 in card, 5 × 7 in sign | 0.125 in | Card front, card back, sign | For a **client's** business, not yours: a card to hand customers and a counter sign, both asking for a Google review. Replace `[Business name]` and `[phone]`, recolor to their brand, and put their review QR code in the dashed square (see below). |
 
 The running-costs one-pager is one folder up, at `handouts/Floyd-Creative-Website-Running-Costs.pdf`, and is rebuilt by the same script.
@@ -77,3 +77,15 @@ The fonts in `fonts/` are licensed under the SIL Open Font License (see `fonts/O
    ```
 3. Place `review-qr.svg` over the dashed square on the card front and the sign, and delete the square.
 4. Scan the printed proof with a phone before ordering the full run.
+
+## Prices
+
+Prices are kept off GitHub. `src/care-plan.html` has placeholders, and the copy in `pdf/` prints them blank.
+
+To get a priced copy, put `prices.local.json` in this folder (git ignores it):
+
+```json
+{ "PRICE_HOURLY": "$65", "PRICE_MONTHLY": "$75", "PLAN_HOURS": "1 hour", "REPLY_TIME": "2 business days" }
+```
+
+Then `node handouts/print/build.mjs care-plan` also writes `local/care-plan.pdf` with the prices filled in. The `local/` folder is ignored by git too, so it never gets pushed.

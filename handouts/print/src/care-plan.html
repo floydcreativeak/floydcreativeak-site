@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><title>Care plan · Floyd Creative</title>
 <link rel="stylesheet" href="brand.css">
 <style>
-  /* Letter, one page, no bleed: prints on a home or office printer. Prices are left blank to fill in. */
+  /* Letter, one page, no bleed: prints on a home or office printer. Prices come from prices.local.json (kept out of git); without it they print blank. */
   @page { size: 8.5in 11in; margin: 0; }
   .sheet { width: 8.5in; height: 11in; background: #fff; }
   .safe { inset: 0.6in 0.7in; display: flex; flex-direction: column; }
@@ -44,7 +44,7 @@
     <div class="plan">
       <p class="label">Pay as you go</p>
       <h2>As needed</h2>
-      <div class="price"><span class="blank">$65</span><span class="per">per hour</span></div>
+      <div class="price"><span class="blank">{{PRICE_HOURLY}}</span><span class="per">per hour</span></div>
       <p>For sites that rarely change. You ask, I quote, I do the work.</p>
       <ul class="dash">
         <li>Quote before any work starts</li>
@@ -56,14 +56,14 @@
     <div class="plan main">
       <p class="label">Month to month</p>
       <h2>Care plan</h2>
-      <div class="price"><span class="blank">$75</span><span class="per">per month</span></div>
+      <div class="price"><span class="blank">{{PRICE_MONTHLY}}</span><span class="per">per month</span></div>
       <p>For businesses that update often or would rather not think about it.</p>
       <ul class="dash">
-        <li><strong>1 hour</strong> of changes each month</li>
+        <li><strong>{{PLAN_HOURS}}</strong> of changes each month</li>
         <li>Monthly check that the site and form work</li>
         <li>Updates and security fixes a few times a year</li>
         <li>Quarterly note on search traffic and what to improve</li>
-        <li>Reply within <strong>2 business days</strong></li>
+        <li>Reply within <strong>{{REPLY_TIME}}</strong></li>
         <li>Cancel with 30 days' notice</li>
       </ul>
     </div>

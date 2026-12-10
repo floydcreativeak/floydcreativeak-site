@@ -2,3 +2,7 @@ node_modules/
 dist/
 .astro/
 .DS_Store
+
+# Prices stay off GitHub: kept only on Liam's machine.
+handouts/print/prices.local.json
+handouts/print/local/
