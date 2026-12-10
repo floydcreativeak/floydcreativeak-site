@@ -33,7 +33,7 @@ const points = [
     <div>
       <p class="eyebrow"><span class="ink-text" style="--i:0">What I build</span></p>
       <h2 id="websites-title" class="section-title"><span class="ink-text" data-ph="headline, the promise" style="--i:1">Simple, fast websites that you own.</span></h2>
-      <p class="lead"><span class="ink-text" data-ph="what a static site is, plainly" style="--i:2">A website shouldn't need constant maintenance to keep running. I build static sites, which essentially means there's no database, no plugins to update, and nothing for anyone to break into.</span></p>
+      <p class="lead"><span class="ink-text" data-ph="what a static site is, plainly" style="--i:2">A website shouldn't need constant upkeep just to stay online. I build static sites, which essentially means every page is finished ahead of time and sent as-is, with nothing running behind it.</span></p>
       <p class="hand-note services__note" aria-hidden="true">4 plain reasons, no jargon</p>
 
       <ul class="points" role="list">
@@ -52,13 +52,6 @@ const points = [
         ))}
       </ul>
 
-      <div class="branding ink-box" id="branding" aria-labelledby="branding-title">
-        <div class="branding__head">
-          <p class="label"><span class="ink-text" style="--i:7">03 · Branding</span></p>
-          <h3 id="branding-title" class="branding__title"><span class="ink-text" data-ph="2nd service" style="--i:8">Logos and branding, too.</span></h3>
-        </div>
-        <p class="branding__text"><span class="ink-text" data-ph="what it covers" style="--i:9">Logos and brand identity, built to work on your website, your truck and everywhere in between. A website and a brand that are designed together tend to look like they belong together.</span></p>
-      </div>
     </div>
   </div>
 </section>
@@ -90,16 +83,4 @@ const points = [
   .point__title { font-size: var(--step-1); }
   .point__text { color: var(--text-2); }
 
-  .branding {
-    margin-top: clamp(3.5rem, 7vw, 5rem);
-    padding: clamp(1.5rem, 3vw, 2.25rem);
-    background: var(--surface);
-    border: 1px solid var(--rule);
-    border-radius: 8px;
-    display: grid;
-    gap: 1rem 3rem;
-  }
-  @media (min-width: 48rem) { .branding { grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); align-items: start; } }
-  .branding__title { font-size: var(--step-2); margin-top: 0.5rem; }
-  .branding__text { color: var(--text-2); max-width: 36rem; }
 </style>

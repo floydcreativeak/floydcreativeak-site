@@ -4,6 +4,7 @@ import { mark } from '../data/logo';
 const links = [
   { href: '#about', label: 'About', n: '01' },
   { href: '#websites', label: 'Websites', n: '02' },
+  { href: '#branding', label: 'Branding', n: '03' },
   { href: '#process', label: 'Process', n: '04' },
   { href: '#work', label: 'Work', n: '05' },
   { href: '#contact', label: 'Contact', n: '06' },
@@ -123,14 +124,14 @@ const moon = 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z';
   .nav__list a:hover { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); }
 
   /* Phones and small tablets: links move into the side menu. */
-  @media (max-width: 52rem) {
+  @media (max-width: 60rem) {
     :global(.js) .nav { display: none; }
     :global(html:not(.js)) .nav__list { flex-wrap: wrap; }
   }
 
   .tools { display: flex; gap: 0.35rem; margin-left: auto; }
   .nav + .tools { margin-left: 0; }
-  @media (max-width: 52rem) { :global(.js) .nav + .tools { margin-left: auto; } }
+  @media (max-width: 60rem) { :global(.js) .nav + .tools { margin-left: auto; } }
   .tool {
     display: inline-flex;
     align-items: center;
@@ -156,7 +157,7 @@ const moon = 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z';
   .tool__label, .tool__sizer { grid-area: 1 / 1; }
   .tool__sizer { visibility: hidden; }
   .tool--menu { display: none; }
-  @media (max-width: 52rem) {
+  @media (max-width: 60rem) {
     :global(.js) .tool--menu { display: inline-flex; }
     :global(.js) .tool--theme { display: none; }
   }

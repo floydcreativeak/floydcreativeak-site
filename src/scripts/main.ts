@@ -100,7 +100,7 @@ if (drawer && menuOpen) {
     if ((e.target as HTMLElement).closest('a')) drawer.close();
   });
   // If the screen widens past the phone layout, put the menu away.
-  window.matchMedia('(min-width: 52.01rem)').addEventListener('change', (e) => { if (e.matches) drawer.close(); });
+  window.matchMedia('(min-width: 60.01rem)').addEventListener('change', (e) => { if (e.matches) drawer.close(); });
 }
 
 /* ---------------------------------------------------------------------------
