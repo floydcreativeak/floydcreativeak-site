@@ -2,12 +2,15 @@
 import { mark } from '../data/logo';
 
 const links = [
-  { href: '#about', label: 'About' },
-  { href: '#websites', label: 'Websites' },
-  { href: '#process', label: 'Process' },
-  { href: '#work', label: 'Work' },
-  { href: '#contact', label: 'Contact' },
+  { href: '#about', label: 'About', n: '01' },
+  { href: '#websites', label: 'Websites', n: '02' },
+  { href: '#branding', label: 'Branding', n: '03' },
+  { href: '#process', label: 'Process', n: '04' },
+  { href: '#work', label: 'Work', n: '05' },
+  { href: '#contact', label: 'Contact', n: '06' },
 ];
+const sun = 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4';
+const moon = 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z';
 ---
 <header class="site-header">
   <div class="wrap site-header__inner">
@@ -17,26 +20,53 @@ const links = [
     </a>
 
     <nav class="nav" aria-label="Main">
-      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-list">
-        <span>Menu</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
-      </button>
-      <ul id="nav-list" class="nav__list">
+      <ul class="nav__list">
         {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
       </ul>
     </nav>
 
     <div class="tools">
-      <button class="tool" type="button" id="sketch-toggle" aria-pressed="false" title="Show the pencil sketch behind this page">
+      <button class="tool tool--sketch" type="button" id="sketch-toggle" aria-pressed="false" title="Show the pencil sketch behind this page">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1z"></path><path d="M14 7l3 3"></path></svg>
-        <span class="tool__label">Show sketch</span>
+        <span class="tool__labels"><span class="tool__label">Show sketch</span><span class="tool__sizer" aria-hidden="true">Show finished</span></span>
       </button>
-      <button class="tool" type="button" id="theme-toggle" aria-label="Switch to polar night (dark mode)">
-        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
-        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg>
+      <button class="tool tool--theme" type="button" data-theme-toggle aria-label="Switch to polar night (dark mode)">
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d={sun}></path></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={moon}></path></svg>
+      </button>
+      <button class="tool tool--menu" type="button" aria-haspopup="dialog" aria-controls="drawer" aria-expanded="false" aria-label="Open menu" data-menu-open>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
       </button>
     </div>
   </div>
+
+  <dialog class="drawer" id="drawer" aria-label="Menu">
+    <div class="drawer__head">
+      <p class="drawer__title">Menu</p>
+      <button class="tool" type="button" aria-label="Close menu" data-menu-close>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </div>
+    <nav aria-label="Main">
+      <ul class="drawer__list">
+        {links.map((l) => <li><a href={l.href}><span class="drawer__num" aria-hidden="true">{l.n}</span>{l.label}</a></li>)}
+      </ul>
+    </nav>
+    <div class="drawer__foot">
+      <button class="drawer__theme" type="button" role="switch" aria-checked="false" data-theme-toggle data-theme-switch>
+        <span class="drawer__theme-icon" aria-hidden="true">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d={sun}></path></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={moon}></path></svg>
+        </span>
+        <span class="drawer__theme-text">
+          <span class="drawer__theme-name">Dark mode</span>
+          <span class="drawer__theme-sub" data-theme-sub>Midnight sun is on</span>
+        </span>
+        <span class="drawer__switch" aria-hidden="true"><span></span></span>
+      </button>
+      <p class="drawer__place">Kenai, Alaska · 60.55° N</p>
+    </div>
+  </dialog>
 </header>
 
 <style>
@@ -93,42 +123,15 @@ const links = [
   }
   .nav__list a:hover { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); }
 
-  .nav__toggle {
-    display: none;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 2.75rem;
-    padding: 0 0.85rem;
-    border: 1px solid var(--rule);
-    border-radius: var(--radius);
-    background: transparent;
-    color: var(--text);
-    font: 500 0.95rem var(--font-body);
-    cursor: pointer;
-  }
-  .nav__toggle svg { width: 1.15rem; height: 1.15rem; }
-
-  @media (max-width: 52rem) {
-    :global(.js) .nav__toggle { display: inline-flex; }
-    :global(.js) .nav__list {
-      display: none;
-      position: absolute;
-      right: 0;
-      top: calc(100% + 0.6rem);
-      min-width: 12rem;
-      flex-direction: column;
-      padding: 0.5rem;
-      background: var(--surface);
-      border: 1px solid var(--rule);
-      border-radius: var(--radius);
-      box-shadow: 0 12px 32px rgb(0 0 0 / 0.12);
-    }
-    :global(.js) .nav__list.is-open { display: flex; }
-    .nav__list a { width: 100%; }
+  /* Phones and small tablets: links move into the side menu. */
+  @media (max-width: 60rem) {
+    :global(.js) .nav { display: none; }
     :global(html:not(.js)) .nav__list { flex-wrap: wrap; }
   }
 
-  .tools { display: flex; gap: 0.35rem; }
+  .tools { display: flex; gap: 0.35rem; margin-left: auto; }
+  .nav + .tools { margin-left: 0; }
+  @media (max-width: 60rem) { :global(.js) .nav + .tools { margin-left: auto; } }
   .tool {
     display: inline-flex;
     align-items: center;
@@ -148,8 +151,121 @@ const links = [
   .tool:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
   .tool svg { width: 1.15rem; height: 1.15rem; }
   .tool[aria-pressed='true'] { background: var(--text); color: var(--bg); border-color: var(--text); }
-  @media (max-width: 34rem) { .tool__label { display: none; } }
+  .tool--sketch { white-space: nowrap; flex: none; }
+  /* Sized for the longer label, so toggling doesn't shift the header. */
+  .tool__labels { display: inline-grid; justify-items: start; }
+  .tool__label, .tool__sizer { grid-area: 1 / 1; }
+  .tool__sizer { visibility: hidden; }
+  .tool--menu { display: none; }
+  @media (max-width: 60rem) {
+    :global(.js) .tool--menu { display: inline-flex; }
+    :global(.js) .tool--theme { display: none; }
+  }
+  /* Very narrow phones: keep the words, tighten the button. */
+  @media (max-width: 26rem) {
+    .site-header__inner { gap: 0.6rem; }
+    .brand { font-size: 0.85rem; gap: 0.5rem; }
+    .tool--sketch { padding: 0 0.6rem; gap: 0.4rem; }
+  }
+  @media (max-width: 22.5rem) {
+    .brand { font-size: 0.78rem; }
+    .brand svg { width: 1.3rem; }
+    .tool--sketch { font-size: 0.8rem; padding: 0 0.5rem; }
+  }
   :global(html:not(.js)) .tools { display: none; }
+
+  /* Side menu */
+  .drawer {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(20rem, 86vw);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-left: 1px solid var(--rule);
+    background: var(--bg);
+    color: var(--text);
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .drawer[open] { display: flex; animation: drawer-in 280ms cubic-bezier(.2, .8, .2, 1); }
+  .drawer::backdrop { background: rgb(18 28 36 / 0.55); }
+  .drawer[open]::backdrop { animation: drawer-fade 280ms ease; }
+  @keyframes drawer-in { from { translate: 100% 0; } }
+  @keyframes drawer-fade { from { opacity: 0; } }
+  .drawer__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 4rem;
+    padding: 3px 1rem 0 1.25rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .drawer__title { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .drawer__list { list-style: none; padding: 0.75rem 0.75rem 1rem; display: grid; gap: 0.15rem; }
+  .drawer__list a {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    min-height: 3.25rem;
+    padding: 0.7rem 0.5rem;
+    border-radius: var(--radius);
+    color: var(--text);
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.35rem;
+  }
+  .drawer__list a:hover { background: color-mix(in srgb, var(--text) 6%, transparent); text-decoration: none; }
+  .drawer__num { font-family: var(--font-mono); font-weight: 400; font-size: 0.75rem; color: var(--muted); min-width: 1.5rem; }
+  .drawer__foot { margin-top: auto; padding: 1rem 1.25rem 1.5rem; border-top: 1px solid var(--rule); display: grid; gap: 1rem; }
+  .drawer__theme {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .drawer__theme-icon svg { width: 1.3rem; height: 1.3rem; }
+  .drawer__theme-text { display: grid; flex: 1; line-height: 1.25; }
+  .drawer__theme-name { font-weight: 600; }
+  .drawer__theme-sub { font-size: 0.8rem; color: var(--muted); }
+  .drawer__switch {
+    position: relative;
+    flex: none;
+    width: 2.6rem;
+    height: 1.5rem;
+    border-radius: 1rem;
+    background: var(--rule);
+    transition: background-color 200ms ease;
+  }
+  .drawer__switch span {
+    position: absolute;
+    top: 0.2rem;
+    left: 0.2rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 50%;
+    background: var(--bg);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+    transition: translate 200ms ease;
+  }
+  .drawer__theme[aria-checked='true'] .drawer__switch { background: var(--accent); }
+  .drawer__theme[aria-checked='true'] .drawer__switch span { translate: 1.1rem 0; }
+  .drawer__place { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; color: var(--muted); }
+  :global(html:has(.drawer[open])) { overflow: hidden; }
 
   .icon-moon { display: none; }
   :global([data-theme-current='dark']) .icon-sun { display: none; }

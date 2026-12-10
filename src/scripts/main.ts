@@ -48,7 +48,7 @@ sketchToggle?.addEventListener('click', () => {
 /* ---------------------------------------------------------------------------
    Light / dark: Midnight sun and Polar night
    --------------------------------------------------------------------------- */
-const themeToggle = document.getElementById('theme-toggle');
+const themeToggles = document.querySelectorAll<HTMLElement>('[data-theme-toggle]');
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 
 function currentTheme(): 'light' | 'dark' {
@@ -59,34 +59,49 @@ function currentTheme(): 'light' | 'dark' {
 function syncThemeUI() {
   const t = currentTheme();
   root.dataset.themeCurrent = t;
-  themeToggle?.setAttribute('aria-label', t === 'dark' ? 'Switch to midnight sun (light mode)' : 'Switch to polar night (dark mode)');
+  for (const b of themeToggles) {
+    if (b.hasAttribute('data-theme-switch')) {
+      // The switch in the side menu: "Dark mode", on or off.
+      b.setAttribute('aria-checked', String(t === 'dark'));
+      const sub = b.querySelector('[data-theme-sub]');
+      if (sub) sub.textContent = t === 'dark' ? 'Polar night is on' : 'Midnight sun is on';
+    } else {
+      b.setAttribute('aria-label', t === 'dark' ? 'Switch to midnight sun (light mode)' : 'Switch to polar night (dark mode)');
+    }
+  }
 }
-themeToggle?.addEventListener('click', () => {
-  const next = currentTheme() === 'dark' ? 'light' : 'dark';
-  root.dataset.theme = next;
-  try { localStorage.setItem('theme', next); } catch { /* storage unavailable */ }
-  syncThemeUI();
-});
+for (const b of themeToggles) {
+  b.addEventListener('click', () => {
+    const next = currentTheme() === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try { localStorage.setItem('theme', next); } catch { /* storage unavailable */ }
+    syncThemeUI();
+  });
+}
 systemDark.addEventListener('change', syncThemeUI);
 syncThemeUI();
 
 /* ---------------------------------------------------------------------------
-   Mobile menu
+   Side menu (phones and small tablets)
+   A <dialog>: it keeps focus inside, closes on Escape, and returns focus to
+   the menu button. A tap on the dimmed page or a link also closes it.
    --------------------------------------------------------------------------- */
-const navToggle = document.querySelector<HTMLButtonElement>('.nav__toggle');
-const navList = document.getElementById('nav-list');
-function setMenu(open: boolean) {
-  navToggle?.setAttribute('aria-expanded', String(open));
-  navList?.classList.toggle('is-open', open);
+const drawer = document.getElementById('drawer') as HTMLDialogElement | null;
+const menuOpen = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+if (drawer && menuOpen) {
+  menuOpen.addEventListener('click', () => {
+    drawer.showModal();
+    menuOpen.setAttribute('aria-expanded', 'true');
+  });
+  drawer.addEventListener('close', () => menuOpen.setAttribute('aria-expanded', 'false'));
+  drawer.querySelector('[data-menu-close]')?.addEventListener('click', () => drawer.close());
+  drawer.addEventListener('click', (e) => {
+    if (e.target === drawer) drawer.close();
+    if ((e.target as HTMLElement).closest('a')) drawer.close();
+  });
+  // If the screen widens past the phone layout, put the menu away.
+  window.matchMedia('(min-width: 60.01rem)').addEventListener('change', (e) => { if (e.matches) drawer.close(); });
 }
-navToggle?.addEventListener('click', () => setMenu(navToggle.getAttribute('aria-expanded') !== 'true'));
-navList?.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) setMenu(false); });
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && navToggle?.getAttribute('aria-expanded') === 'true') { setMenu(false); navToggle.focus(); }
-});
-document.addEventListener('click', (e) => {
-  if (navToggle?.getAttribute('aria-expanded') === 'true' && !(e.target as HTMLElement).closest('.nav')) setMenu(false);
-});
 
 /* ---------------------------------------------------------------------------
    Live Kenai daylight

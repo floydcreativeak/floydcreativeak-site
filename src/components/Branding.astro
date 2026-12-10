@@ -1,0 +1,74 @@
+---
+const items = [
+  {
+    title: 'Logo',
+    text: 'A main logo, plus simpler versions that still read on a phone screen, a sign or a hat.',
+    icon: ['M3 19l6.5-11 4 6.5 2.5-4 5 8.5H3z'],
+  },
+  {
+    title: 'Colors and type',
+    text: 'A short list of colors and fonts, so everything you put out looks like it came from the same place.',
+    icon: ['M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A4.6 4.6 0 0 0 21 9.8C21 6 17 3 12 3z', 'M7.5 11.5h.01M10 7.5h.01M15 7.5h.01'],
+  },
+  {
+    title: 'Files for everywhere',
+    text: 'The formats your printer, sign shop and website actually ask for, organized so you can find them later.',
+    icon: ['M7 3h7l5 5v13H7z', 'M14 3v5h5', 'M10 13h6M10 17h6'],
+  },
+];
+---
+<section class="section paper" id="branding" aria-labelledby="branding-title" data-sketch>
+  <div class="wrap notebook">
+    <div class="margin">
+      <p class="margin__num" aria-hidden="true" data-n="03">03</p>
+      <p class="label">Branding</p>
+      <div class="margin__notes"><p><span class="ink-text" style="--i:8.4">Optional</span></p><p><span class="ink-text" style="--i:8.8">Logo, colors, files</span></p></div>
+    </div>
+
+    <div>
+      <p class="eyebrow"><span class="ink-text" style="--i:0">If you need it</span></p>
+      <h2 id="branding-title" class="section-title"><span class="ink-text" data-ph="headline, the 2nd service" style="--i:1">Logos and branding.</span></h2>
+      <p class="lead"><span class="ink-text" data-ph="optional, and why it helps" style="--i:2">Branding is a separate service, and it's completely optional. Some clients already have a logo they're happy with, and I'll build the site around it. Others need one, or have one that doesn't hold up well on a screen. In that case we'll work on it together, usually before the website, so the two match.</span></p>
+      <p class="hand-note branding__note" aria-hidden="true">optional, not every client needs it</p>
+
+      <ul class="kit" role="list">
+        {items.map((it, i) => (
+          <li class="kit__item">
+            <svg class="kit__icon" viewBox="0 0 24 24" aria-hidden="true">
+              <g class="pencil-layer kit__pencil">{it.icon.map((d) => <path d={d}></path>)}</g>
+              <g class="kit__ink">{it.icon.map((d) => <path d={d} class="draw" pathLength="1" style={`--i:${3 + i}`}></path>)}</g>
+            </svg>
+            <h3 class="kit__title"><span class="ink-text inline-ink" data-ph={i === 0 ? 'deliverable' : undefined} style={`--i:${3 + i}`}>{it.title}</span></h3>
+            <p class="kit__text"><span class="ink-text" data-ph={i === 0 ? 'what you get' : undefined} style={`--i:${3.5 + i}`}>{it.text}</span></p>
+          </li>
+        ))}
+      </ul>
+
+      <p class="kit__more"><a href="#work"><span class="ink-text inline-ink" data-ph="link to work" style="--i:6">See recent logos in Work</span></a></p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .branding__note { margin-top: 1rem; transform: rotate(-1deg); }
+  .kit {
+    list-style: none;
+    padding: 0;
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+    display: grid;
+    gap: 2rem clamp(1.5rem, 3vw, 2.5rem);
+    border-top: 1px solid var(--text);
+    padding-top: 1.75rem;
+  }
+  @media (min-width: 52rem) { .kit { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .kit__item { display: grid; gap: 0.5rem; align-content: start; }
+  .kit__icon { width: 2rem; height: 2rem; overflow: visible; margin-bottom: 0.5rem; }
+  .kit__icon path { fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .kit__pencil path { stroke: var(--graphite); stroke-dasharray: 2 2.5; }
+  .kit__ink path { stroke: var(--accent); }
+  .kit__title { font-size: var(--step-1); }
+  .kit__text { color: var(--text-2); }
+  .kit__more { margin-top: 2rem; font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; }
+  .kit__more a { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; }
+  .kit__more a::after { content: '↓'; }
+</style>
