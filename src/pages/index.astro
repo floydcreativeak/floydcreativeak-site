@@ -9,11 +9,13 @@ import Process from '../components/Process.astro';
 import Work from '../components/Work.astro';
 import Contact from '../components/Contact.astro';
 import Footer from '../components/Footer.astro';
+import LocalBusiness from '../components/LocalBusiness.astro';
 ---
 <Base
   title="Floyd Creative · Websites built in Kenai, Alaska"
   description="Liam Floyd designs and builds clean, fast websites for small businesses, along with logos and branding. Based in Kenai, Alaska."
 >
+  <LocalBusiness slot="head" />
   <Header />
   <main id="main">
     <Hero />

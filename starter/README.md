@@ -24,7 +24,7 @@ The plumbing every Floyd Creative client site shares, and nothing else. There ar
 3. In `src/data/site.json`, set at least `name`, `url` and `description`. Set `schemaType` to the most specific type at [schema.org/LocalBusiness](https://schema.org/LocalBusiness), e.g. `Restaurant` or `Electrician`.
 4. Add `public/CNAME` containing just the domain, e.g. `business.com`.
 5. Replace `public/favicon.svg` with the client's mark.
-6. Run `npm install`, then open Claude Code in the folder and paste the prompt from the questionnaire builder (floydcreativeak.com/start/#builder).
+6. Run `npm install`, then open Claude Code in the folder and paste the prompt from the prompt builder (run `npm run builder` in your copy of the floydcreativeak-site repository).
 7. In the repository on GitHub: Settings, Pages, Source: **GitHub Actions**. Settings, Code security: turn on **Dependabot alerts**. Settings, Rules: protect `main` from deletion and force pushes.
 8. Before launch: `npm run build`, then `npm run check:launch`. Fix every FAIL.
 

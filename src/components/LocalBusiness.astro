@@ -1,0 +1,29 @@
+---
+// Business details for search engines (schema.org JSON-LD). Contact details
+// come from site.json, so edits in Pages CMS update this too.
+import site from '../data/site.json';
+
+const home = new URL('/', Astro.site).href;
+const data = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  '@id': `${home}#business`,
+  name: 'Floyd Creative LLC',
+  alternateName: 'Floyd Creative',
+  description: 'Websites, logos and branding for small businesses, designed and built by Liam Floyd in Kenai, Alaska.',
+  url: home,
+  logo: new URL('/og.png', Astro.site).href,
+  image: new URL('/og.png', Astro.site).href,
+  telephone: `+1-${site.phone}`,
+  email: site.email,
+  founder: { '@type': 'Person', name: 'Liam Floyd' },
+  address: { '@type': 'PostalAddress', addressLocality: 'Kenai', addressRegion: 'AK', addressCountry: 'US' },
+  areaServed: [
+    { '@type': 'Place', name: 'Kenai Peninsula, Alaska' },
+    { '@type': 'State', name: 'Alaska' },
+  ],
+  knowsAbout: ['Web design', 'Logo design', 'Branding'],
+  sameAs: [site.facebook].filter(Boolean),
+};
+---
+<script type="application/ld+json" set:html={JSON.stringify(data)} />

@@ -1,6 +1,6 @@
 // Client questionnaire: one part at a time, saved in the browser as you go,
-// sent to Liam through Web3Forms with a readable summary and a Claude Code prompt.
-import { sections, isVisible, answerText, summary, prompt, type Answers } from './brief';
+// sent to Liam through Web3Forms with a readable summary and the answers as data.
+import { sections, isVisible, answerText, summary, type Answers } from './brief';
 
 const STORE = 'fc-questionnaire-v1';
 const form = document.getElementById('q-form') as HTMLFormElement;
@@ -372,7 +372,6 @@ form.addEventListener('submit', async (e) => {
         email: a.email,
         botcheck: (form.elements.namedItem('botcheck') as HTMLInputElement).checked,
         Summary: summary(a),
-        'Claude Code prompt': prompt(a),
         'Answers (JSON)': JSON.stringify(a),
         ...(token ? { 'h-captcha-response': token } : {}),
       }),
@@ -409,55 +408,4 @@ steps[0].querySelector<HTMLElement>('[data-next]')!.addEventListener('click', (e
   const n = resumeStep;
   resumeStep = 0;
   go(n);
-});
-
-/* ---------- Builder mode (for Liam): /start/#builder ---------- */
-const builder = document.querySelector<HTMLElement>('[data-builder]')!;
-const out = document.getElementById('builder-prompt') as HTMLTextAreaElement;
-const pasted = document.getElementById('builder-json') as HTMLTextAreaElement;
-const bStatus = document.querySelector<HTMLElement>('[data-builder-status]')!;
-let builderAnswers: Answers | null = null;
-
-function parseAnswers(text: string): Answers {
-  const at = text.indexOf(DATA_MARK);
-  const body = at >= 0 ? text.slice(at + DATA_MARK.length) : text;
-  return JSON.parse(body.slice(body.indexOf('{'), body.lastIndexOf('}') + 1));
-}
-function showPrompt(a: Answers, from: string) {
-  builderAnswers = a;
-  out.value = prompt(a);
-  bStatus.textContent = `Showing the prompt for ${a.business || 'unnamed business'}, from ${from}.`;
-}
-function openBuilder() {
-  if (location.hash !== '#builder') return;
-  builder.hidden = false;
-  if (!builderAnswers) showPrompt(readAnswers(), 'the answers saved in this browser');
-}
-window.addEventListener('hashchange', openBuilder);
-openBuilder();
-
-builder.addEventListener('click', async (e) => {
-  const t = e.target as HTMLElement;
-  try {
-    if (t.closest('[data-builder-load]')) showPrompt(parseAnswers(pasted.value), 'the pasted answers');
-    if (t.closest('[data-builder-edit]') && builderAnswers) {
-      if (!confirm('This replaces the answers saved in this browser. Continue?')) return;
-      writeAnswers(builderAnswers);
-      save();
-      go(1);
-    }
-    if (t.closest('[data-copy]')) {
-      await navigator.clipboard.writeText(out.value);
-      bStatus.textContent = 'Prompt copied.';
-    }
-    if (t.closest('[data-builder-save]')) saveFile(`prompt-${slug(String(builderAnswers?.business ?? ''))}.md`, out.value);
-  } catch (err) {
-    bStatus.textContent = `Couldn’t read those answers. Paste the whole "Answers (JSON)" part, starting with { and ending with }.`;
-  }
-});
-builder.querySelector<HTMLInputElement>('[data-builder-file]')!.addEventListener('change', async (e) => {
-  const file = (e.target as HTMLInputElement).files?.[0];
-  if (!file) return;
-  try { showPrompt(parseAnswers(await file.text()), file.name); }
-  catch { bStatus.textContent = 'Couldn’t read that file.'; }
 });
