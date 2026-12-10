@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Tri-fold brochure · Floyd Creative</title>
+<link rel="stylesheet" href="brand.css">
+<style>
+  /* Letter landscape, 11 x 8.5 in, roll fold, plus 0.125 in bleed.
+     The fold-in panel is 1/16 in narrower so it tucks inside cleanly.
+     Page 1 (outside): fold-in flap | back | front cover
+     Page 2 (inside):  left | middle | right (back of the flap) */
+  @page { size: 11.25in 8.75in; margin: 0; }
+  .sheet { width: 11.25in; height: 8.75in; display: grid; }
+  .outside { grid-template-columns: 3.75in 3.6875in 3.8125in; }
+  .inside  { grid-template-columns: 3.8125in 3.6875in 3.75in; }
+  .panel { position: relative; padding: 0.5in 0.36in 0.4in; display: flex; flex-direction: column; }
+  /* Outer edges carry the bleed. */
+  .outside .panel:first-child, .inside .panel:first-child { padding-left: calc(0.125in + 0.36in); }
+  .outside .panel:last-child, .inside .panel:last-child { padding-right: calc(0.125in + 0.36in); }
+  .panel { padding-top: calc(0.125in + 0.4in); padding-bottom: calc(0.125in + 0.36in); }
+
+  body { font-size: 8.8pt; line-height: 1.45; }
+  .label { font-size: 7pt; display: block; margin-bottom: 6pt; }
+  h2 { font-size: 17pt; line-height: 1.12; margin-bottom: 9pt; }
+  h3 { font-size: 10pt; margin-bottom: 2pt; }
+  p + p { margin-top: 6pt; }
+  .eyebrow { font-family: 'Plex Mono', monospace; font-size: 7pt; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 5pt; }
+
+  /* Cover */
+  .cover { justify-content: space-between; }
+  .cover .logo { width: 2.1in; margin: 0.35in auto 0; }
+  .cover h1 { font-size: 25pt; line-height: 1.08; color: var(--bg); }
+  .cover .lead { font-size: 10pt; line-height: 1.45; margin-top: 10pt; }
+  .cover .services { display: flex; gap: 0; font-size: 7pt; border-top: 1px solid #3A4A58; padding-top: 9pt; justify-content: space-between; }
+
+  /* About flap */
+  .photo { width: 100%; aspect-ratio: 4 / 3.3; object-fit: cover; object-position: 50% 30%; border-radius: 3pt; margin-bottom: 12pt; }
+  .notes { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8pt; border-top: 1px solid var(--rule); padding-top: 8pt; font-size: 7.6pt; }
+  .notes .label { font-size: 6.4pt; margin-bottom: 1pt; }
+
+  /* Back panel */
+  .back { justify-content: space-between; }
+  .back .qr { width: 1.35in; height: 1.35in; }
+  .contact-list { font-size: 9.5pt; line-height: 1.7; color: var(--text); margin-top: 14pt; }
+  .contact-list .label { display: inline-block; width: 0.55in; margin: 0; font-size: 6.6pt; }
+  .back .qr-row { display: flex; gap: 12pt; align-items: flex-end; }
+  .back .qr-row p { font-size: 7.6pt; color: var(--muted); }
+  .back .foot { font-size: 7pt; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 8pt; display: flex; align-items: center; gap: 8pt; }
+  .back .foot .mark { width: 0.22in; }
+
+  /* Inside */
+  .points { margin-top: 4pt; border-top: 1px solid var(--text); }
+  .point { display: grid; grid-template-columns: 0.22in 1fr; padding: 7pt 0; border-bottom: 1px solid var(--rule); }
+  .point .num { font-size: 7.6pt; padding-top: 1.5pt; }
+  .point p { font-size: 8.4pt; }
+  .box { background: var(--surface); border: 1px solid var(--rule); border-radius: 3pt; padding: 8pt 10pt 9pt; margin-top: auto; }
+  .box h3 { font-size: 9pt; }
+  .box p { font-size: 8pt; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 4pt; }
+  td { padding: 5pt 0; border-bottom: 1px solid var(--rule); vertical-align: top; font-size: 8.4pt; }
+  td.cost { font-family: 'Plex Mono', monospace; color: var(--text); text-align: right; white-space: nowrap; padding-left: 8pt; }
+  tr.total td { border-top: 1.5px solid var(--text); border-bottom: none; font-weight: 600; color: var(--text); padding-top: 6pt; }
+  .vs { margin-top: 12pt; display: grid; grid-template-columns: 1fr 1fr; gap: 6pt; }
+  .vs div { border: 1px solid var(--rule); border-radius: 3pt; padding: 7pt 8pt; background: var(--surface); }
+  .vs .big { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 15pt; color: var(--text); line-height: 1.1; margin-top: 2pt; }
+  .vs .you { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+  .vs small { font-size: 7pt; color: var(--muted); display: block; margin-top: 2pt; }
+  .fine { font-size: 6.8pt; color: var(--muted); margin-top: 8pt; }
+
+  ol.steps { list-style: none; margin-top: 4pt; }
+  ol.steps li { display: grid; grid-template-columns: 0.3in 1fr; padding: 6pt 0; border-bottom: 1px solid var(--rule); }
+  ol.steps li:first-child { border-top: 1px solid var(--text); }
+  ol.steps .num { font-size: 8pt; padding-top: 1pt; }
+  ol.steps p { font-size: 8.2pt; }
+  .branding { margin-top: auto; }
+  .branding ul { margin-top: 4pt; font-size: 8pt; }
+  .branding li + li { margin-top: 2pt; }
+</style></head>
+<body>
+
+<!-- Page 1: outside -->
+<section class="sheet outside">
+  <div class="panel about">
+    <p class="label">About</p>
+    <img class="photo" src="../../../src/assets/liam.jpg" alt="Liam Floyd">
+    <h2>Sketchbooks, not coloring books.</h2>
+    <p>My dad gave me sketchbooks instead of coloring books, so rather than filling in someone else's lines, I learned to draw my own. That idea has essentially stuck with me ever since.</p>
+    <p>I'm a lifelong Alaskan. I've lived in Aniak, Valdez, Nome and Anchorage, and every move eventually brought me back to the Kenai Peninsula. The people here are a big part of why I do this work.</p>
+    <div class="notes">
+      <div><p class="label">Home base</p>Kenai, Alaska</div>
+      <div><p class="label">Education</p>B.A., UAA, business and design</div>
+    </div>
+  </div>
+
+  <div class="panel back">
+    <div>
+      <p class="label">Start a project</p>
+      <h2>Let's talk.</h2>
+      <p>Pricing depends on the project, so the easiest way to start is a conversation. Call or email, and tell me a little about what you need.</p>
+      <p class="contact-list mono">
+        <span class="label">Call</span>907-831-0706<br>
+        <span class="label">Email</span>liam@floydcreativeak.com<br>
+        <span class="label">Web</span>floydcreativeak.com
+      </p>
+    </div>
+    <div class="qr-row">
+      {{QR}}
+      <p>Scan to see recent work<br>on the website.</p>
+    </div>
+    <div class="foot">{{MARK}}<span>Floyd Creative LLC · Kenai, Alaska</span></div>
+  </div>
+
+  <div class="panel cover dark">
+    {{LOGO_LIGHT}}
+    <div>
+      <h1>Websites built in Kenai, Alaska.</h1>
+      <p class="lead">I design and build clean, fast websites for small businesses, along with the logos and branding to go with them.</p>
+    </div>
+    <p class="services label"><span>Websites</span><span>Logos</span><span>Branding</span></p>
+  </div>
+</section>
+
+<!-- Page 2: inside -->
+<section class="sheet inside">
+  <div class="panel">
+    <p class="eyebrow">What I build</p>
+    <h2>Simple, fast websites that you own.</h2>
+    <p>A website shouldn't need constant upkeep just to stay online. I build static sites, which essentially means every page is finished ahead of time and sent as-is, with nothing running behind it.</p>
+    <div class="points" style="margin-top:10pt">
+      <div class="point"><span class="num">a.</span><div><h3>Fast</h3><p>Pages load quickly, even on a rural Alaska connection.</p></div></div>
+      <div class="point"><span class="num">b.</span><div><h3>Low cost to run</h3><p>Hosting is often free or close to it. No monthly page-builder fees.</p></div></div>
+      <div class="point"><span class="num">c.</span><div><h3>Secure</h3><p>No database, no plugins to update, and no admin login for anyone to break into.</p></div></div>
+      <div class="point"><span class="num">d.</span><div><h3>Yours</h3><p>You own the files outright. If you ever want to move it, you can.</p></div></div>
+    </div>
+    <div class="box" style="margin-top:12pt">
+      <h3>You can still update it yourself</h3>
+      <p>I set up a simple editor for the parts that change often, like hours, prices, menus and photos. Layout and design stay locked, so nothing you change can break the site.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <p class="eyebrow">What it costs to run</p>
+    <h2>About $11 a year to keep online.</h2>
+    <p>My design rate covers building the site. After that, these are the ongoing costs for a typical small business site.</p>
+    <table>
+      <tr><td>Domain name, renewed yearly</td><td class="cost">$10–15 / yr</td></tr>
+      <tr><td>Hosting, for most static sites</td><td class="cost">$0</td></tr>
+      <tr><td>Content editor (Pages CMS)</td><td class="cost">$0</td></tr>
+      <tr><td>Email forwarding</td><td class="cost">$0</td></tr>
+      <tr class="total"><td>Typical total</td><td class="cost">about $11 / yr</td></tr>
+    </table>
+    <div class="vs">
+      <div><p class="label" style="margin:0">Wix, entry plan</p><p class="big">$204</p><small>per year, you design it</small></div>
+      <div class="you"><p class="label" style="margin:0">Built by me</p><p class="big">$11</p><small>per year, domain only</small></div>
+    </div>
+    <p style="margin-top:12pt">Ask for the full breakdown. It covers email, payments, and how Squarespace, GoDaddy, Weebly and Framer compare.</p>
+    <p class="fine">Pricing last updated December 2026 and may be subject to change.</p>
+  </div>
+
+  <div class="panel">
+    <p class="eyebrow">How it works</p>
+    <h2>From the first conversation to launch day.</h2>
+    <ol class="steps">
+      <li><span class="num">01</span><div><h3>Talk</h3><p>We start with your business, who you're trying to reach, and what the site needs to do.</p></div></li>
+      <li><span class="num">02</span><div><h3>Sketch</h3><p>I sketch the layout first, so we agree on the structure before anything gets built.</p></div></li>
+      <li><span class="num">03</span><div><h3>Build</h3><p>I design and build the site, and you review it along the way.</p></div></li>
+      <li><span class="num">04</span><div><h3>Launch</h3><p>It goes live on your domain, and you own every file.</p></div></li>
+    </ol>
+    <div class="box branding">
+      <h3>Need a logo too?</h3>
+      <p>Branding is a separate, optional service. If you already have a logo you're happy with, I'll build around it. If not, we'll work on it first so the two match.</p>
+      <ul class="dash">
+        <li>A main logo, plus simpler versions for small sizes</li>
+        <li>A short list of colors and fonts</li>
+        <li>Files for your printer, sign shop and website</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</body></html>

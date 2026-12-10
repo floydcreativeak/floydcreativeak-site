@@ -1,0 +1,60 @@
+/* Shared print styles for the Floyd Creative print pieces.
+   Same colors and type as the website (src/styles/global.css). */
+/* Static fonts (not the site's variable ones) so design apps see real, editable text. */
+@font-face { font-family: 'Inter'; src: url('../fonts/inter-latin-400-normal.woff2') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Inter'; src: url('../fonts/inter-latin-500-normal.woff2') format('woff2'); font-weight: 500; }
+@font-face { font-family: 'Inter'; src: url('../fonts/inter-latin-600-normal.woff2') format('woff2'); font-weight: 600 700; }
+@font-face { font-family: 'Montserrat'; src: url('../fonts/Montserrat-Bold.woff2') format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'Plex Mono'; src: url('../fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Plex Mono'; src: url('../fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); font-weight: 500 700; }
+
+:root {
+  --bg: #F3F0E8;      /* Snowpack */
+  --surface: #FBFAF6;
+  --text: #1E2D3A;    /* Inlet */
+  --text-2: #3A4752;
+  --muted: #55616B;
+  --accent: #3A6684;  /* Glacier */
+  --spruce: #4A5D4C;
+  --birch: #B8A586;
+  --rule: #D9D2C3;
+  --grid: #E3DDCF;
+  --sky: #9DB8CC;
+  --bleed: 0.125in;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: 'Inter', sans-serif; color: var(--text-2); }
+
+/* One .sheet per printed page. Sized by each file. */
+.sheet { position: relative; overflow: hidden; break-after: page; background: var(--bg); }
+.sheet:last-child { break-after: auto; }
+/* Content area inside the bleed and a safety margin. */
+.safe { position: absolute; inset: calc(var(--bleed) + var(--safe, 0.125in)); }
+
+h1, h2, h3 { font-family: 'Montserrat', sans-serif; color: var(--text); font-weight: 700; letter-spacing: -0.01em; }
+.mono { font-family: 'Plex Mono', monospace; }
+.label {
+  font-family: 'Plex Mono', monospace; font-weight: 500; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--spruce);
+}
+.num { font-family: 'Plex Mono', monospace; color: var(--accent); }
+strong { color: var(--text); font-weight: 600; }
+svg { display: block; }
+
+.dark { background: var(--text); color: #D7DDE2; }
+.dark h1, .dark h2, .dark h3, .dark strong { color: var(--bg); }
+.dark .label { color: var(--sky); }
+
+/* Field-notebook graph paper, used sparingly. */
+.grid-paper {
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 0.25in 0.25in;
+}
+
+ul.dash { list-style: none; }
+ul.dash li { position: relative; padding-left: 0.9em; }
+ul.dash li::before { content: ''; position: absolute; left: 0; top: 0.65em; width: 0.45em; height: 1px; background: var(--accent); }

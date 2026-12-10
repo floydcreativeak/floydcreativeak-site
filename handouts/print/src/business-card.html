@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Business card · Floyd Creative</title>
+<link rel="stylesheet" href="brand.css">
+<style>
+  /* 3.5 x 2 in, plus 0.125 in bleed on every side */
+  @page { size: 3.75in 2.25in; margin: 0; }
+  .sheet { width: 3.75in; height: 2.25in; }
+  .front { display: grid; place-items: center; }
+  .front .logo { width: 1.45in; }
+  .front .loc { position: absolute; bottom: calc(var(--bleed) + 0.14in); left: 0; right: 0; text-align: center;
+                font-size: 5.6pt; letter-spacing: 0.14em; }
+
+  .back .safe { --safe: 0.16in; display: grid; grid-template-columns: 1fr auto; column-gap: 0.15in; }
+  .back h1 { font-size: 12pt; line-height: 1; }
+  .back .role { font-size: 6.4pt; margin-top: 3pt; }
+  .back .what { font-size: 7.2pt; line-height: 1.35; margin-top: 7pt; color: var(--text-2); max-width: 1.95in; }
+  .back .contact { position: absolute; left: 0; bottom: 0; font-size: 7pt; line-height: 1.55; color: var(--text); }
+  .back .contact span { color: var(--muted); display: inline-block; width: 0.17in; font-size: 5.8pt; }
+  .back .right { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; }
+  .back .mark { width: 0.26in; }
+  .back .qr { width: 0.62in; height: 0.62in; }
+</style></head>
+<body>
+  <section class="sheet front dark">
+    {{LOGO_LIGHT}}
+    <p class="loc label">Kenai, Alaska</p>
+  </section>
+
+  <section class="sheet back">
+    <div class="safe">
+      <div style="position:relative">
+        <h1>Liam Floyd</h1>
+        <p class="role label">Owner · Designer</p>
+        <p class="what">Websites, logos, and branding<br>for small businesses.</p>
+        <p class="contact mono">
+          <span>T</span>907-831-0706<br>
+          <span>E</span>liam@floydcreativeak.com<br>
+          <span>W</span>floydcreativeak.com
+        </p>
+      </div>
+      <div class="right">
+        {{MARK}}
+        {{QR}}
+      </div>
+    </div>
+  </section>
+</body></html>

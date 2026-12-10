@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Poster 11x17 · Floyd Creative</title>
+<link rel="stylesheet" href="brand.css">
+<style>
+  /* Tabloid, 11 x 17 in, plus 0.125 in bleed. For bulletin boards and shop windows. */
+  @page { size: 11.25in 17.25in; margin: 0; }
+  .sheet { width: 11.25in; height: 17.25in; display: grid; grid-template-rows: 9.1in 1fr; }
+  .pad { padding: calc(0.125in + 0.6in) calc(0.125in + 0.65in); }
+
+  .top { display: flex; flex-direction: column; justify-content: space-between; padding-bottom: 0.6in; }
+  .top .head { display: flex; justify-content: space-between; align-items: flex-start; }
+  .top .logo { width: 2.3in; }
+  .top .head .label { font-size: 11pt; text-align: right; line-height: 1.7; }
+  .top h1 { font-size: 66pt; line-height: 1.0; letter-spacing: -0.025em; }
+  .top h1 em { font-style: normal; color: var(--sky); }
+  .top .lead { font-size: 18pt; line-height: 1.4; margin-top: 0.3in; max-width: 8in; color: #D7DDE2; }
+
+  .bottom { display: grid; grid-template-columns: 1fr 2.9in; gap: 0.6in; padding-top: 0.6in; }
+  .bottom .label { font-size: 10pt; display: block; margin-bottom: 0.14in; }
+  .bars { border-top: 2px solid var(--text); padding-top: 0.12in; }
+  .bar { display: grid; grid-template-columns: 2.4in 1fr; align-items: center; padding: 0.14in 0; font-size: 14pt; }
+  .bar .name { color: var(--text); }
+  .bar .track { position: relative; height: 0.44in; }
+  .bar .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--rule); border-radius: 2pt; }
+  .bar .amt { position: absolute; top: 50%; transform: translateY(-50%); font-family: 'Plex Mono', monospace; font-weight: 500; font-size: 13pt; color: var(--text); white-space: nowrap; }
+  .bar.you .name { font-weight: 700; font-family: 'Montserrat', sans-serif; }
+  .bar.you .fill { background: var(--accent); }
+  .fine { font-size: 10pt; color: var(--muted); margin-top: 0.16in; line-height: 1.4; }
+
+  .left { display: flex; flex-direction: column; }
+  .points { margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3in; border-top: 2px solid var(--text); padding-top: 0.14in; }
+  .points h3 { font-size: 15pt; margin: 3pt 0 4pt; }
+  .points p { font-size: 11pt; line-height: 1.4; }
+  .points .num { font-size: 10pt; }
+  .side { display: flex; flex-direction: column; justify-content: space-between; }
+  .side .qr { width: 100%; height: auto; }
+  .side .scan { font-size: 11pt; color: var(--muted); text-align: center; margin-top: 0.1in; }
+  .contact { border-top: 2px solid var(--text); padding-top: 0.14in; }
+  .contact .ph { font-family: 'Plex Mono', monospace; font-weight: 500; font-size: 24pt; color: var(--text); }
+  .contact .em { font-family: 'Plex Mono', monospace; font-size: 11pt; color: var(--text-2); margin-top: 4pt; }
+</style></head>
+<body>
+<section class="sheet">
+  <div class="top dark pad">
+    <div class="head">
+      {{LOGO_LIGHT}}
+      <p class="label">Websites · Logos · Branding<br>Kenai, Alaska</p>
+    </div>
+    <div>
+      <h1>A website shouldn't cost you <em>every month</em> just to stay online.</h1>
+      <p class="lead">I design and build clean, fast websites for small businesses on the Kenai Peninsula. Once it's built, a typical site costs about $11 a year to keep running.</p>
+    </div>
+  </div>
+
+  <div class="bottom pad">
+    <div class="left">
+      <p class="label">What it costs to keep a site online, per year</p>
+      <div class="bars">
+        <div class="bar"><span class="name">Squarespace, Basic</span><span class="track"><span class="fill" style="width:85%"></span><span class="amt" style="left:calc(85% + 8pt)">$228</span></span></div>
+        <div class="bar"><span class="name">Wix, Light</span><span class="track"><span class="fill" style="width:76%"></span><span class="amt" style="left:calc(76% + 8pt)">$204</span></span></div>
+        <div class="bar"><span class="name">GoDaddy, Basic</span><span class="track"><span class="fill" style="width:44.7%"></span><span class="amt" style="left:calc(44.7% + 8pt)">$120+</span></span></div>
+        <div class="bar"><span class="name">Framer, Basic</span><span class="track"><span class="fill" style="width:44.7%"></span><span class="amt" style="left:calc(44.7% + 8pt)">$120</span></span></div>
+        <div class="bar you"><span class="name">Floyd Creative</span><span class="track"><span class="fill" style="width:4.1%"></span><span class="amt" style="left:calc(4.1% + 8pt)">about $11</span></span></div>
+      </div>
+      <p class="fine">Entry plans with a custom domain, billed annually. Floyd Creative figure is the domain renewal, with free hosting. Design work is separate. Pricing last updated December 2026 and may be subject to change.</p>
+      <div class="points">
+        <div><span class="num">a.</span><h3>Fast</h3><p>Pages load quickly, even on a rural Alaska connection.</p></div>
+        <div><span class="num">b.</span><h3>Secure</h3><p>No database, no plugins, and no admin login to break into.</p></div>
+        <div><span class="num">c.</span><h3>Yours</h3><p>You own every file, and you can update the everyday details yourself.</p></div>
+      </div>
+    </div>
+    <div class="side">
+      <div>
+        {{QR}}
+        <p class="scan">Scan to see recent work</p>
+      </div>
+      <div class="contact">
+        <p class="label" style="margin-bottom:4pt">Call Liam</p>
+        <p class="ph">907-831-0706</p>
+        <p class="em">liam@floydcreativeak.com</p>
+      </div>
+    </div>
+  </div>
+</section>
+</body></html>
