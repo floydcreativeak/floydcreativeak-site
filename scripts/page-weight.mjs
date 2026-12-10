@@ -1,4 +1,4 @@
-// After the build, measures two numbers for the footer:
+// After the build, removes unused images, then measures two numbers for the footer:
 //   page weight: what a first visit to the home page downloads (HTML, CSS,
 //     JS and fonts gzip-compressed as served, plus the largest photo variant)
 //   site weight: every file in the built site, compressed the same way
@@ -10,6 +10,19 @@ import { join, relative } from 'node:path';
 const dist = new URL('../dist/', import.meta.url).pathname;
 const htmlPath = join(dist, 'index.html');
 let html = readFileSync(htmlPath, 'utf8');
+
+// Drop built images the page never references (e.g. extra images uploaded for
+// a website project, which only branding projects show).
+import { unlinkSync } from 'node:fs';
+{
+  const dir = join(dist, '_astro');
+  const referenced = (f) => html.includes(`/_astro/${f}`) || html.includes(`/_astro/${encodeURI(f)}`);
+  if (existsSync(dir)) {
+    for (const f of readdirSync(dir)) {
+      if (/\.(png|jpe?g|webp|avif|gif|svg)$/i.test(f) && !referenced(f)) unlinkSync(join(dir, f));
+    }
+  }
+}
 
 const TEXT = /\.(html|js|css|svg|json|txt|xml)$/;
 const served = (file, buf = readFileSync(file)) => (TEXT.test(file) ? gzipSync(buf, { level: 9 }).length : buf.length);
