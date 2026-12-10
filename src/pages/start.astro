@@ -41,9 +41,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
         </ol>
       </aside>
 
-      <form class="q-form" id="q-form" action="https://api.web3forms.com/submit" method="POST" data-key={site.formKey}>
-        <input type="hidden" name="access_key" value={site.formKey} />
-        <input type="hidden" name="subject" value="New website questionnaire" />
+      <!-- No action: the form only sends through the page's script, so a bot
+           can't post it straight to the form service. -->
+      <form class="q-form" id="q-form" method="POST" data-key={site.formKey} data-captcha={site.captcha ? 'true' : undefined}>
+        <noscript><p class="q-noscript">This questionnaire needs JavaScript turned on to send your answers. If that's not an option, call or text {site.phone} or email {site.email}, and I'll send you a paper copy.</p></noscript>
         <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
         <section class="q-step q-intro" data-step="0">
@@ -161,6 +162,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
           <h2 class="q-title" id="review-title">Review and send</h2>
           <p class="q-intro-text">Here's everything you've told me. Go back to any part to change it, or send it when you're ready.</p>
           <div class="q-review" data-review></div>
+          {site.captcha && (
+            <div class="q-captcha">
+              <p class="q-label" id="captcha-label">One last thing: confirm you're a person</p>
+              <div data-captcha-box aria-labelledby="captcha-label"></div>
+            </div>
+          )}
           <p class="q-status" data-status role="status"></p>
           <div class="q-nav">
             <button class="btn btn--line" type="button" data-prev>Back</button>
@@ -327,6 +334,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .q-review :global(dt) { color: var(--muted); font-size: 0.92rem; }
   .q-review :global(dd) { margin: 0; color: var(--text); white-space: pre-line; }
   .q-review :global(.q-empty) { color: var(--muted); font-style: italic; }
+  .q-captcha { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+  .q-captcha [data-captcha-box] { min-height: 78px; }
+  .q-noscript { padding: 1rem 1.2rem; border: 1.5px solid var(--accent); border-radius: var(--radius); background: var(--surface); margin-bottom: 2rem; color: var(--text); }
+  :global(html:not(.js)) [data-send] { display: none; }
   .q-status { margin-top: 1rem; color: var(--text-2); }
   .q-status:empty { display: none; }
   .q-status :global(strong) { color: var(--text); }
