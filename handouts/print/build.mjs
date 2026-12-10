@@ -1,7 +1,7 @@
 // Builds the print pieces in src/ into PDFs in pdf/, plus the running-costs one-pager.
 // Run from the repo root: node handouts/print/build.mjs
 // Each src/*.html file sets its own @page size (trim size plus bleed where it has one).
-import { readFileSync, writeFileSync, readdirSync, mkdirSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
@@ -45,6 +45,15 @@ const tokens = {
 
 import { writeQuestionnaireHtml } from './questionnaire.mjs';
 
+// Prices stay out of the public repo. With prices.local.json (gitignored) present,
+// priced copies of the pieces that use them are also written to local/ (gitignored).
+// The copies in pdf/ always print the prices blank.
+const blankPrices = { PRICE_HOURLY: '$', PRICE_MONTHLY: '$', PLAN_HOURS: '___ hours', REPLY_TIME: '___ business days' };
+const pricesFile = join(here, 'prices.local.json');
+const prices = existsSync(pricesFile) ? { ...blankPrices, ...JSON.parse(readFileSync(pricesFile, 'utf8')) } : null;
+const fill = (html, values) => Object.entries(values).reduce((h, [k, v]) => h.split(`{{${k}}}`).join(v), html);
+const localOut = join(here, 'local');
+
 const only = process.argv[2];
 // The printable questionnaire is generated from the same questions as /start/.
 writeQuestionnaireHtml();
@@ -55,7 +64,8 @@ for (const f of files) {
   for (const [k, v] of Object.entries(tokens)) html = html.split(k).join(v);
   // Write next to src so relative font and css paths still resolve.
   const page_path = join(src, `.${f}`);
-  writeFileSync(page_path, html);
+  const priced = html.includes('{{PRICE_');
+  writeFileSync(page_path, fill(html, blankPrices));
   const page = await browser.newPage();
   await page.goto('file://' + page_path);
   await page.evaluate(() => document.fonts.ready);
@@ -66,6 +76,14 @@ for (const f of files) {
     ? { displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: `<div style="width:100%;font:7pt monospace;color:#55616B;padding:0 0.65in;display:flex;justify-content:space-between"><span>Floyd Creative \u00b7 ${titles[f]}</span><span><span class="pageNumber"></span> of <span class="totalPages"></span></span></div>` }
     : {};
   await page.pdf({ path: join(out, name), printBackground: true, preferCSSPageSize: true, ...footer });
+  if (priced && prices) {
+    mkdirSync(localOut, { recursive: true });
+    writeFileSync(page_path, fill(html, prices));
+    await page.reload();
+    await page.evaluate(() => document.fonts.ready);
+    await page.pdf({ path: join(localOut, name), printBackground: true, preferCSSPageSize: true, ...footer });
+    console.log('built local/' + name, '(with prices)');
+  }
   await page.close();
   rmSync(page_path);
   console.log('built', name);
