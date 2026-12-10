@@ -92,3 +92,8 @@ content:
         label: Questionnaire form key
         type: string
         description: "The Web3Forms access key for the client questionnaire at /start/. Get one free at web3forms.com. Leave empty and clients can only download their answers."
+      - name: captcha
+        label: Require a captcha on the questionnaire
+        type: boolean
+        default: false
+        description: "Shows an hCaptcha check before clients send the questionnaire. Turn it on here AND under Block Spam for this form at app.web3forms.com, or Web3Forms won't check it. If you turn it on there, turn it on here too, or every submission will be rejected."

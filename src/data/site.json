@@ -3,5 +3,6 @@
   "email": "liam@floydcreativeak.com",
   "facebook": "https://www.facebook.com/floyd.creative/",
   "google": "https://g.co/kgs/thtZ2AB",
-  "formKey": ""
+  "formKey": "",
+  "captcha": false
 }

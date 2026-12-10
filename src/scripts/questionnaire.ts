@@ -14,7 +14,13 @@ const status = form.querySelector<HTMLElement>('[data-status]')!;
 const REVIEW = sections.length + 1;
 const DONE = sections.length + 2;
 const key = form.dataset.key ?? '';
+const captchaOn = form.dataset.captcha === 'true';
 let current = 0;
+// Time spent on the questionnaire, across visits. Bots finish in seconds.
+const MIN_SECONDS = 60;
+const sessionStart = Date.now();
+let priorSeconds = 0;
+const elapsed = () => priorSeconds + (Date.now() - sessionStart) / 1000;
 let resumeStep = 0;
 
 toc.hidden = false;
@@ -80,7 +86,7 @@ function writeAnswers(a: Answers) {
   refresh();
 }
 
-function load(): { answers: Answers; step: number } | null {
+function load(): { answers: Answers; step: number; seconds?: number } | null {
   try {
     const raw = localStorage.getItem(STORE);
     return raw ? JSON.parse(raw) : null;
@@ -92,7 +98,7 @@ function save() {
   clearTimeout(saveTimer);
   saveTimer = window.setTimeout(() => {
     try {
-      localStorage.setItem(STORE, JSON.stringify({ answers: readAnswers(), step: current, savedAt: Date.now() }));
+      localStorage.setItem(STORE, JSON.stringify({ answers: readAnswers(), step: current, seconds: Math.round(elapsed()), savedAt: Date.now() }));
       savedNote.textContent = 'Saved on this device';
     } catch {
       savedNote.textContent = '';
@@ -146,7 +152,10 @@ function go(n: number, focus = true) {
     else b.removeAttribute('aria-current');
   });
   bar.style.width = `${Math.min(100, (current / REVIEW) * 100)}%`;
-  if (current === REVIEW) renderReview();
+  if (current === REVIEW) {
+    renderReview();
+    if (captchaOn) loadCaptcha();
+  }
   if (focus) {
     const heading = steps[current].querySelector<HTMLElement>('.q-title, h1, h2');
     if (heading) {
@@ -298,8 +307,34 @@ function showFallback(reason: string) {
   status.append(p, btn);
 }
 
+/* ---------- hCaptcha (optional, switched on in Pages CMS) ----------
+   Loaded only when someone reaches the review step. Uses the sitekey that
+   Web3Forms gives free accounts. */
+const HCAPTCHA_SITEKEY = '50b2fe65-b00b-4b9e-ad62-3ba471098be2';
+type HCaptcha = { render(el: HTMLElement, o: object): string; getResponse(id?: string): string; reset(id?: string): void };
+let captchaId: string | null = null;
+let captchaLoading = false;
+function loadCaptcha() {
+  if (captchaLoading) return;
+  captchaLoading = true;
+  (window as any).fcCaptchaReady = () => {
+    const box = form.querySelector<HTMLElement>('[data-captcha-box]');
+    const t = document.documentElement.dataset.theme;
+    const dark = t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+    if (box) captchaId = (window as any).hcaptcha.render(box, { sitekey: HCAPTCHA_SITEKEY, theme: dark ? 'dark' : 'light' });
+  };
+  const s = document.createElement('script');
+  s.src = 'https://js.hcaptcha.com/1/api.js?render=explicit&onload=fcCaptchaReady&recaptchacompat=off';
+  s.async = true;
+  s.onerror = () => { captchaLoading = false; };
+  document.head.append(s);
+}
+const hc = () => (window as any).hcaptcha as HCaptcha | undefined;
+
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
+  // Only the Send button on the review step sends.
+  if (current !== REVIEW) return;
   const first = validate(steps[1]);
   if (first) {
     go(1);
@@ -308,6 +343,20 @@ form.addEventListener('submit', async (e) => {
   }
   const a = readAnswers();
   if (!key) return showFallback('Sending isn’t set up yet.');
+  if (elapsed() < MIN_SECONDS) {
+    status.textContent = 'Please take a moment to look over your answers, then send again.';
+    return;
+  }
+  let token = '';
+  if (captchaOn) {
+    token = captchaId !== null ? hc()?.getResponse(captchaId) ?? '' : '';
+    if (!token) {
+      status.textContent = captchaId === null
+        ? 'The confirmation box didn’t load. Check your connection and reload the page. Your answers are saved.'
+        : 'Please complete the confirmation box above, then send again.';
+      return;
+    }
+  }
   const send = form.querySelector<HTMLButtonElement>('[data-send]')!;
   send.disabled = true;
   status.textContent = 'Sending…';
@@ -325,6 +374,7 @@ form.addEventListener('submit', async (e) => {
         Summary: summary(a),
         'Claude Code prompt': prompt(a),
         'Answers (JSON)': JSON.stringify(a),
+        ...(token ? { 'h-captcha-response': token } : {}),
       }),
     });
     const out = await res.json().catch(() => ({}));
@@ -333,6 +383,7 @@ form.addEventListener('submit', async (e) => {
     try { localStorage.setItem(STORE, JSON.stringify({ answers: a, step: DONE, sentAt: Date.now() })); } catch {}
     go(DONE);
   } catch {
+    if (captchaId !== null) hc()?.reset(captchaId);
     showFallback('Something went wrong sending your answers.');
   } finally {
     send.disabled = false;
@@ -341,6 +392,7 @@ form.addEventListener('submit', async (e) => {
 
 /* ---------- Start ---------- */
 const saved = load();
+priorSeconds = Number(saved?.seconds) || 0;
 if (saved?.answers && Object.keys(saved.answers).length) {
   writeAnswers(saved.answers);
   form.querySelector<HTMLElement>('[data-restart]')!.hidden = false;
