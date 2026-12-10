@@ -61,8 +61,9 @@ for (const f of files) {
   await page.evaluate(() => document.fonts.ready);
   const name = f.replace('.html', '.pdf');
   // Long documents get page numbers in the footer.
-  const footer = f === 'client-questionnaire.html'
-    ? { displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: '<div style="width:100%;font:7pt monospace;color:#55616B;padding:0 0.65in;display:flex;justify-content:space-between"><span>Floyd Creative \u00b7 New website questionnaire</span><span><span class="pageNumber"></span> of <span class="totalPages"></span></span></div>' }
+  const titles = { 'client-questionnaire.html': 'New website questionnaire', 'client-handbook.html': 'Your website handbook' };
+  const footer = titles[f]
+    ? { displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: `<div style="width:100%;font:7pt monospace;color:#55616B;padding:0 0.65in;display:flex;justify-content:space-between"><span>Floyd Creative \u00b7 ${titles[f]}</span><span><span class="pageNumber"></span> of <span class="totalPages"></span></span></div>` }
     : {};
   await page.pdf({ path: join(out, name), printBackground: true, preferCSSPageSize: true, ...footer });
   await page.close();
