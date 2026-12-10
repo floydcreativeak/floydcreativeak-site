@@ -13,6 +13,7 @@ Finished files are in `pdf/`. The source for each one is in `src/`.
 | `postcard-6x4.pdf` | 6 × 4 in | 0.125 in | Front, back | Mailable at the USPS postcard rate. The right half of the back is left clear for the address and stamp. |
 | `sticker-3in.pdf` | 3 in round | 0.125 in | Art, cut line | Page 2 is the cut line on its own, for printers that ask for one. |
 | `window-sticker.pdf` | 4 × 1.75 in, rounded | 0.125 in | Dark, light, cut line | "Website by Floyd Creative" decal for a client's door or window. Dark for most glass, light for tinted glass. |
+| `client-questionnaire.pdf` | 8.5 × 11 in | None | 17 | The paper version of the client questionnaire at floydcreativeak.com/start/. Generated from `src/data/questionnaire.json`, so edit the questions there and rebuild. |
 | `aframe-sign-24x36.pdf` | 24 × 36 in | 0.125 in | 1 | Insert for a standard A-frame sign. Keeps everything 1.5 in from the edge to clear the frame's lip. Print two for both sides. |
 
 The running-costs one-pager is one folder up, at `handouts/Floyd-Creative-Website-Running-Costs.pdf`, and is rebuilt by the same script.

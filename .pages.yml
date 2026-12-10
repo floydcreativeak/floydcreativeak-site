@@ -88,3 +88,7 @@ content:
       - name: google
         label: Google business profile link
         type: string
+      - name: formKey
+        label: Questionnaire form key
+        type: string
+        description: "The Web3Forms access key for the client questionnaire at /start/. Get one free at web3forms.com. Leave empty and clients can only download their answers."
