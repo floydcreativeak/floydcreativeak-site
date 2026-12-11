@@ -8,7 +8,8 @@
 //   The toolbar then asks the person for their name (unverified).
 // Either way the browser is remembered for 30 days.
 //
-// For you only (Authorization: Bearer <ADMIN_KEY>):
+// For you only: the admin page at /review/admin (sign in with ADMIN_KEY), which
+// calls these with Authorization: Bearer <ADMIN_KEY>:
 //   GET  /review/admin/reviewers                 list reviewers
 //   POST /review/admin/reviewers {name, email}   add one, returns their invite link
 //   POST /review/admin/reviewers/<id>/revoke     shut one person out
@@ -26,6 +27,9 @@
 //   invite:<sha256>     <reviewer id>   (only a hash of each link's token is kept)
 //   send:<time>_<rand>  one "Send feedback"
 
+import ADMIN_HTML from './admin.html';
+import ADMIN_JS from './admin.js';
+
 const COOKIE = 'review_access';
 const MAX_AGE = 60 * 60 * 24 * 30; // 30 days
 const MAX_FEEDBACK_BYTES = 1024 * 1024;
@@ -35,6 +39,10 @@ export default {
   async fetch(request, env) {
     if (!env.ADMIN_KEY || !env.REVIEW_DATA) return text('This preview is not set up yet.', 503);
     const url = new URL(request.url);
+
+    // The admin page itself is public HTML; everything it does needs ADMIN_KEY.
+    if (url.pathname === '/review/admin' && request.method === 'GET') return adminAsset(ADMIN_HTML, 'text/html; charset=utf-8');
+    if (url.pathname === '/review/admin.js' && request.method === 'GET') return adminAsset(ADMIN_JS, 'text/javascript; charset=utf-8');
 
     if (url.pathname.startsWith('/review/admin/') || (url.pathname === '/review/feedback' && request.method === 'GET')) {
       if (!safeEqual(bearer(request), env.ADMIN_KEY)) return json({ error: 'not_allowed' }, 401);
@@ -211,6 +219,19 @@ async function listKeys(env, prefix) {
     cursor = page.list_complete ? undefined : page.cursor;
   } while (cursor);
   return keys;
+}
+
+function adminAsset(body, type) {
+  return new Response(body, {
+    headers: {
+      'Content-Type': type,
+      'Cache-Control': 'no-store',
+      'X-Robots-Tag': 'noindex, nofollow',
+      'Referrer-Policy': 'no-referrer',
+      'X-Frame-Options': 'DENY',
+      'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+    },
+  });
 }
 
 // ---- helpers --------------------------------------------------------------
