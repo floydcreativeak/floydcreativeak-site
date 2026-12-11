@@ -26,10 +26,8 @@ The client types every password. I never hold one.
 
 - [ ] Transfer the repo from my account to theirs: repo **Settings → Danger zone → Transfer ownership**. History, issues and Actions come with it. Keep it private.
 - [ ] Accept the collaborator invite on the transferred repo.
-- [ ] In their Cloudflare account, create an API token with the **Edit Cloudflare Workers** template, limited to their account and zone.
-- [ ] In the repo, replace the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` Actions secrets with theirs.
-- [ ] Update `wrangler.jsonc`: worker name and routes for their domain (custom domain for the apex, a route or redirect for `www`).
-- [ ] Push to `main` and confirm the deploy Action goes green.
+- [ ] In their Cloudflare account, go to **Workers & Pages → Create → Import a repository**, connect their GitHub through Cloudflare's GitHub app, and pick the transferred repo. Cloudflare then builds and deploys on every push to `main`. No API token or GitHub secrets are needed.
+- [ ] Update `wrangler.jsonc` if needed: worker name and routes for their domain (custom domain for the apex, a route or redirect for `www`). Push and confirm the first build succeeds in Cloudflare.
 - [ ] Check DNS: email records unchanged, site records proxied (orange cloud).
 - [ ] Open the live domain on a phone and a computer, with and without `www`. Send a real form message.
 - [ ] Reconnect Pages CMS: client signs in at app.pagescms.org with their GitHub and opens the repo. Make one small edit together.
@@ -43,7 +41,7 @@ The client types every password. I never hold one.
 
 ## Clean up my side
 
-- [ ] Delete the preview Worker and any preview DNS record from my Cloudflare account.
+- [ ] Delete the preview Worker, its GitHub connection and any preview DNS record from my Cloudflare account.
 - [ ] Remove any client secrets or keys from my machine.
 - [ ] Pay-as-you-go clients: ask whether they want me kept on as a collaborator. If not, they remove me.
 
