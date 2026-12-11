@@ -17,6 +17,6 @@
   "kv_namespaces": [
     // Create once with: npx wrangler kv namespace create REVIEW_DATA
     // then paste the id it prints here.
-    { "binding": "REVIEW_DATA", "id": "REPLACE_WITH_KV_ID" }
+    { "binding": "REVIEW_DATA", "id": "a7141a3994494b43be413052ffcb288b" }
   ]
 }
