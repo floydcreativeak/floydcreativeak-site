@@ -1,5 +1,5 @@
 // Turns questionnaire answers into a readable summary (for the client and for
-// Liam). The Claude Code prompt lives in tools/builder, off the public site.
+// Liam). The brief builder lives in the private floyd-studio repo.
 import schema from '../data/questionnaire.json';
 
 export type Answer = string | string[] | string[][];

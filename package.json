@@ -6,8 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && node scripts/page-weight.mjs",
-    "preview": "astro preview",
-    "builder": "vite tools/builder --open"
+    "preview": "astro preview"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
