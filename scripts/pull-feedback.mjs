@@ -25,4 +25,5 @@ for (const s of sends) {
   added++;
 }
 const total = sends.reduce((n, s) => n + (s.count || 0), 0);
-console.log(`${sends.length} sends, ${total} comments. ${added} new file(s) in review-feedback/.`);
+const people = [...new Set(sends.map((s) => s.by).filter(Boolean))].join(', ');
+console.log(`${sends.length} sends, ${total} comments${people ? ` from ${people}` : ''}. ${added} new file(s) in review-feedback/.`);

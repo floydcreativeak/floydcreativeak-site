@@ -8,6 +8,7 @@
     "build": "astro build && node scripts/page-weight.mjs",
     "build:review": "node scripts/build-review.mjs",
     "feedback": "node scripts/pull-feedback.mjs",
+    "reviewer": "node scripts/reviewers.mjs",
     "preview": "astro preview",
     "builder": "vite tools/builder --open"
   },
