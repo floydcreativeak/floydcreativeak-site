@@ -12,7 +12,12 @@
     "run_worker_first": true,
     "not_found_handling": "404-page"
   },
-  // Step 1 (now): a test address only. The live domain still points at GitHub Pages.
-  // Step 2 (the swap): add floydcreativeak.com and www.floydcreativeak.com here.
-  "routes": [{ "pattern": "next.floydcreativeak.com", "custom_domain": true }]
+  // next.* is the test address. The two zone routes take over the live domain
+  // only once its DNS records are switched to Proxied (orange cloud) in
+  // Cloudflare. While they are DNS only (grey), GitHub Pages keeps serving.
+  "routes": [
+    { "pattern": "next.floydcreativeak.com", "custom_domain": true },
+    { "pattern": "floydcreativeak.com/*", "zone_name": "floydcreativeak.com" },
+    { "pattern": "www.floydcreativeak.com/*", "zone_name": "floydcreativeak.com" }
+  ]
 }
