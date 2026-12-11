@@ -59,6 +59,36 @@ Everything here runs on Cloudflare's free plan.
    Lost link: `npm run reviewer -- reissue <id>`.
 6. After sign-off, change `ADMIN_KEY` to sign everyone out at once.
 
+## Email with Resend (optional, all in the browser)
+
+With this set up, "Email it" on the admin page sends the invite straight to the
+reviewer, and you get an email every time someone presses Send feedback.
+Clients who reply to an invite reach your normal inbox. Resend's free plan
+covers 100 emails a day.
+
+Emails go out from `mail.floydcreativeak.com`, a subdomain, so the iCloud mail
+records on `floydcreativeak.com` are never touched.
+
+1. Sign up at resend.com. Go to **Domains**, **Add domain**, type
+   `mail.floydcreativeak.com`, pick the region nearest you (us-east-1).
+2. On the next screen use **Sign in to Cloudflare** (automatic setup) if it is
+   offered. Otherwise add each record it lists in Cloudflare under
+   floydcreativeak.com, **DNS**, **Records**, copying name, type and value
+   exactly, with the proxy **off** (grey cloud). Then press **Verify** in Resend.
+   Skip the optional receiving (inbound MX) record.
+3. In Resend go to **API Keys**, **Create API key**, permission **Sending access**,
+   domain `mail.floydcreativeak.com`. Copy it.
+4. In Cloudflare, **Workers & Pages**, `floydcreativeak-preview`, **Settings**,
+   **Variables and Secrets**, add two of type **Secret**:
+   - `RESEND_API_KEY`: the key from step 3
+   - `NOTIFY_EMAIL`: the address where you want feedback alerts
+5. Open `/review/admin`. The button under a new link now reads
+   "Email it to name@...". Add yourself as a test reviewer to try it.
+
+The sender name and address are `MAIL_FROM` in `wrangler.jsonc`. The Worker only
+emails a reviewer's own live invite link to the address saved for that reviewer,
+so a leaked admin page can't be used to send anything else.
+
 ## How safe it is
 
 - The whole site, including the toolbar script, returns a "private preview"

@@ -3,6 +3,8 @@
   const store = { get: (k) => { try { return sessionStorage.getItem(k) || localStorage.getItem(k); } catch { return null; } } };
   let key = store.get('preview-admin-key');
   let lastSends = [];
+  let canEmail = false;
+  let shown = null; // { reviewer, url } for the link on screen
   $('site').textContent = location.host;
 
   async function api(method, path, body) {
@@ -13,9 +15,17 @@
     });
     if (res.status === 401) throw Object.assign(new Error('That admin key did not work.'), { auth: true });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error === 'name_required' ? 'Add a name first.' : `Something went wrong (${res.status}).`);
+    if (!res.ok) throw new Error(ERRORS[data.error] || `Something went wrong (${res.status}).`);
     return data;
   }
+
+  const ERRORS = {
+    name_required: 'Add a name first.',
+    no_email: 'This reviewer has no email address. Copy the link instead.',
+    email_not_set_up: 'Email sending is not set up yet.',
+    bad_link: 'That link is no longer active. Use New link.',
+    send_failed: 'The email did not go through. Copy the link instead.',
+  };
 
   function el(tag, props = {}, kids = []) {
     const n = document.createElement(tag);
@@ -31,6 +41,9 @@
     $('newurl').textContent = url;
     const first = reviewer.name.split(' ')[0];
     const body = `Hi ${first},\n\nYour website preview is ready. This link is just for you, no login needed:\n\n${url}\n\nTap Review in the bottom corner, then drop a pin, circle something or draw on the page and type what you'd change. Press Send feedback when you're done.\n\nThanks,\nLiam`;
+    shown = { reviewer, url };
+    $('mailmsg').hidden = true;
+    $('mail').textContent = canEmail && reviewer.email ? `Email it to ${reviewer.email}` : 'Email it';
     $('mail').href = `mailto:${encodeURIComponent(reviewer.email || '')}?subject=${encodeURIComponent('Your website preview')}&body=${encodeURIComponent(body)}`;
     $('mail').hidden = false;
     $('newlink').hidden = false;
@@ -39,7 +52,9 @@
   }
 
   async function loadPeople() {
-    const { reviewers } = await api('GET', '/review/admin/reviewers');
+    const data = await api('GET', '/review/admin/reviewers');
+    const { reviewers } = data;
+    canEmail = Boolean(data.canEmail);
     reviewers.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
     $('people').replaceChildren(...reviewers.map((r) => {
       const status = r.revokedAt ? el('span', { cls: 'tag off', text: 'No access' }) : el('span', { cls: 'tag ok', text: 'Has access' });
@@ -145,6 +160,27 @@
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const a = el('a', { href: URL.createObjectURL(blob), download: `review-feedback-${new Date().toISOString().slice(0, 10)}.json` });
     document.body.append(a); a.click(); a.remove();
+  };
+
+  // With Resend set up, send the invite straight from here; otherwise open the mail app.
+  $('mail').onclick = async (e) => {
+    if (!canEmail || !shown?.reviewer.email) return;
+    e.preventDefault();
+    const btn = $('mail');
+    if (btn.dataset.busy) return;
+    btn.dataset.busy = '1';
+    btn.textContent = 'Sending...';
+    try {
+      const d = await api('POST', `/review/admin/reviewers/${shown.reviewer.id}/email`, { inviteUrl: shown.url });
+      btn.textContent = 'Sent';
+      $('mailmsg').textContent = `Emailed to ${d.to}.`;
+    } catch (err) {
+      btn.textContent = 'Email it';
+      $('mailmsg').textContent = err.message;
+    } finally {
+      delete btn.dataset.busy;
+      $('mailmsg').hidden = false;
+    }
   };
 
   if (key) start();

@@ -14,6 +14,7 @@
 //   POST /review/admin/reviewers {name, email}   add one, returns their invite link
 //   POST /review/admin/reviewers/<id>/revoke     shut one person out
 //   POST /review/admin/reviewers/<id>/reissue    new link, old one stops working
+//   POST /review/admin/reviewers/<id>/email {inviteUrl}  email them that link (Resend)
 //   GET  /review/feedback                        everything sent so far
 // scripts/reviewers.mjs and scripts/pull-feedback.mjs call these for you.
 //
@@ -21,6 +22,10 @@
 //   ADMIN_KEY   required. Long random string, only you have it.
 //   REVIEW_KEY  optional shared password, e.g. spruce-kayak-river-4821.
 // Changing either one signs everybody out.
+//   RESEND_API_KEY  optional. Lets the admin page email invite links, and emails
+//                   NOTIFY_EMAIL whenever someone presses Send feedback.
+//   NOTIFY_EMAIL    optional. Your inbox for those alerts; clients' replies go here too.
+// MAIL_FROM (in wrangler.jsonc) is the sender, on the domain verified in Resend.
 //
 // Storage: the REVIEW_DATA KV namespace.
 //   reviewer:<id>       { id, name, email, createdAt, revokedAt }
@@ -37,11 +42,13 @@ const MAX_FEEDBACK_BYTES = 1024 * 1024;
 const enc = new TextEncoder();
 
 export default {
-  async fetch(request, rawEnv) {
+  async fetch(request, rawEnv, ctx) {
     // Keys pasted into the Cloudflare dashboard often pick up a stray space or line break.
     const env = Object.assign(Object.create(rawEnv), {
       ADMIN_KEY: (rawEnv.ADMIN_KEY || '').trim(),
       REVIEW_KEY: (rawEnv.REVIEW_KEY || '').trim(),
+      RESEND_API_KEY: (rawEnv.RESEND_API_KEY || '').trim(),
+      NOTIFY_EMAIL: (rawEnv.NOTIFY_EMAIL || '').trim(),
     });
     if (!env.ADMIN_KEY || !env.REVIEW_DATA) return text('This preview is not set up yet.', 503);
     const url = new URL(request.url);
@@ -84,7 +91,7 @@ export default {
     const who = await session(request, env);
     if (!who) return gatePage(env, url, '', 401);
 
-    if (url.pathname === '/review/feedback' && request.method === 'POST') return saveFeedback(request, env, who);
+    if (url.pathname === '/review/feedback' && request.method === 'POST') return saveFeedback(request, env, who, url, ctx);
 
     const response = privateHeaders(await env.ASSETS.fetch(request));
     const isHtml = (response.headers.get('content-type') || '').includes('text/html');
@@ -152,7 +159,7 @@ async function session(request, env) {
 
 // ---- feedback -------------------------------------------------------------
 
-async function saveFeedback(request, env, who) {
+async function saveFeedback(request, env, who, url, ctx) {
   if (!/^application\/json/i.test(request.headers.get('content-type') || '')) return text('Expected JSON', 415);
   const body = await request.text();
   if (body.length > MAX_FEEDBACK_BYTES) return text('Too large', 413);
@@ -169,6 +176,7 @@ async function saveFeedback(request, env, who) {
   await env.REVIEW_DATA.put(key, JSON.stringify(record), {
     metadata: { page: String(data.page || ''), count: data.comments.length, by: sentBy.name },
   });
+  if (env.RESEND_API_KEY && env.NOTIFY_EMAIL) ctx?.waitUntil(feedbackAlert(env, url, record).catch(() => {}));
   return json({ ok: true, id: key });
 }
 
@@ -199,7 +207,7 @@ async function admin(request, env, url) {
   if (parts.length === 3 && method === 'GET') {
     const reviewers = [];
     for (const k of await listKeys(env, 'reviewer:')) reviewers.push(await env.REVIEW_DATA.get(k.name, 'json'));
-    return json({ reviewers });
+    return json({ reviewers, canEmail: canEmail(env) });
   }
   if (parts.length === 3 && method === 'POST') {
     let body;
@@ -225,7 +233,67 @@ async function admin(request, env, url) {
     await dropInvites(env, reviewer.id);
     return json({ reviewer, inviteUrl: await newInvite(env, url, reviewer) });
   }
+  // Emails a reviewer their link. Only a live invite for this same reviewer is
+  // accepted, so this can't be used to send anything else to anyone else.
+  if (parts[4] === 'email' && method === 'POST') {
+    if (!canEmail(env)) return json({ error: 'email_not_set_up' }, 501);
+    if (!reviewer.email) return json({ error: 'no_email' }, 422);
+    let body;
+    try { body = await request.json(); } catch { return json({ error: 'bad_json' }, 400); }
+    let link;
+    try { link = new URL(String(body?.inviteUrl || '')); } catch { return json({ error: 'bad_link' }, 422); }
+    const token = link.searchParams.get('invite') || '';
+    const owner = token && (await env.REVIEW_DATA.get(`invite:${await sha256(token)}`));
+    if (link.origin !== url.origin || link.pathname !== '/' || owner !== reviewer.id || reviewer.revokedAt) return json({ error: 'bad_link' }, 422);
+    const first = reviewer.name.split(' ')[0];
+    const sent = await sendMail(env, {
+      to: reviewer.email,
+      subject: 'Your website preview is ready',
+      text: `Hi ${first},\n\nYour website preview is ready. This link is just for you, no login needed:\n\n${link.href}\n\nTap Review in the bottom corner, then drop a pin, circle something or draw on the page and type what you'd change. Press Send feedback when you're done.\n\nThanks,\nLiam\nFloyd Creative`,
+      html: `<div style="font:16px/1.5 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#1d2a33;max-width:520px">
+<p>Hi ${esc(first)},</p>
+<p>Your website preview is ready. This link is just for you, no login needed:</p>
+<p><a href="${esc(link.href)}" style="display:inline-block;background:#3A6684;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600">Open my preview</a></p>
+<p>Tap <b>Review</b> in the bottom corner, then drop a pin, circle something or draw on the page and type what you'd change. Press <b>Send feedback</b> when you're done.</p>
+<p>Thanks,<br>Liam<br><span style="color:#5b6b76">Floyd Creative</span></p></div>`,
+    });
+    if (!sent.ok) return json({ error: 'send_failed', detail: sent.detail }, 502);
+    return json({ ok: true, to: reviewer.email });
+  }
   return json({ error: 'not_found' }, 404);
+}
+
+// ---- email (Resend) ------------------------------------------------------
+
+function canEmail(env) { return Boolean(env.RESEND_API_KEY && env.MAIL_FROM); }
+
+async function sendMail(env, { to, subject, text, html }) {
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject, text, html, ...(env.NOTIFY_EMAIL ? { reply_to: env.NOTIFY_EMAIL } : {}) }),
+  });
+  if (res.ok) return { ok: true };
+  const data = await res.json().catch(() => ({}));
+  return { ok: false, detail: String(data.message || res.status).slice(0, 200) };
+}
+
+async function feedbackAlert(env, url, record) {
+  if (!env.MAIL_FROM) return;
+  const who = record.sentBy?.name || 'Someone';
+  const page = String(record.page || '').replace(/^[^:]*:/, '') || '/';
+  const lines = record.comments.slice(0, 20).map((c) => `- ${String(c.text || '(drawing, no text)').slice(0, 300)}`);
+  const more = record.comments.length > 20 ? `\n...and ${record.comments.length - 20} more` : '';
+  const admin = `${url.origin}/review/admin`;
+  await sendMail(env, {
+    to: env.NOTIFY_EMAIL,
+    subject: `${who} sent ${record.comments.length} comment${record.comments.length === 1 ? '' : 's'} on ${url.host}`,
+    text: `${who} pressed Send feedback on ${url.host}, page ${page}.\n\n${lines.join('\n')}${more}\n\nSee them in place: ${admin}`,
+    html: `<div style="font:15px/1.5 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#1d2a33;max-width:560px">
+<p><b>${esc(who)}</b> pressed Send feedback on ${esc(url.host)}, page ${esc(page)}.</p>
+<ol>${record.comments.slice(0, 20).map((c) => `<li>${esc(String(c.text || '(drawing, no text)').slice(0, 300))}</li>`).join('')}</ol>${more ? `<p>${esc(more.trim())}</p>` : ''}
+<p><a href="${esc(admin)}">Open the preview admin</a> and tap "See all comments on the site".</p></div>`,
+  });
 }
 
 // Each Send carries the sender's whole page, so later sends repeat earlier
