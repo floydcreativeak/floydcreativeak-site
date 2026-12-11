@@ -13,7 +13,7 @@
   },
   // Your own address for the preview. Needs floydcreativeak.com's DNS on Cloudflare.
   // Cloudflare makes the DNS record and certificate on the first deploy.
-  // "routes": [{ "pattern": "floyd.preview.floydcreativeak.com", "custom_domain": true }],
+  "routes": [{ "pattern": "floyd.review.floydcreativeak.com", "custom_domain": true }],
   "kv_namespaces": [
     // Create once with: npx wrangler kv namespace create REVIEW_DATA
     // then paste the id it prints here.
