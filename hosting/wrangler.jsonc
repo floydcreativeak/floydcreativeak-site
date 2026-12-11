@@ -1,0 +1,18 @@
+// The live site on Cloudflare Workers (free plan). Deployed from main by
+// .github/workflows/deploy-cloudflare.yml. See hosting/README.md.
+{
+  "name": "floydcreativeak-site",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "../dist",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "404-page"
+  },
+  // Step 1 (now): a test address only. The live domain still points at GitHub Pages.
+  // Step 2 (the swap): add floydcreativeak.com and www.floydcreativeak.com here.
+  "routes": [{ "pattern": "next.floydcreativeak.com", "custom_domain": true }]
+}
