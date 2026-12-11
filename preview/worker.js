@@ -28,7 +28,7 @@
 //   send:<time>_<rand>  one "Send feedback"
 
 import ADMIN_HTML from './admin.html';
-import ADMIN_JS from './admin.js';
+import ADMIN_JS from './admin.client.js';
 
 const COOKIE = 'review_access';
 const MAX_AGE = 60 * 60 * 24 * 30; // 30 days

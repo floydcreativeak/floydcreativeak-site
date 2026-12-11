@@ -2,6 +2,8 @@
 {
   "name": "floydcreativeak-preview",
   "main": "worker.js",
+  // The admin page's browser script is served as text, not bundled into the Worker.
+  "rules": [{ "type": "Text", "globs": ["**/*.client.js"], "fallthrough": true }],
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "preview_urls": false,

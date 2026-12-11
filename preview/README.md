@@ -13,7 +13,9 @@ How it fits together:
 - `preview/worker.js` is a Cloudflare Worker that serves `dist-review/`,
   lets in only invited people (or the shared password), and stores each
   "Send feedback" in Cloudflare KV with the sender's verified name.
-- `npm run reviewer` adds, lists, revokes and reissues invite links.
+- `/review/admin` on the preview is a web page for you: sign in with
+  `ADMIN_KEY` to add reviewers, copy or email their links, remove access and
+  read feedback. Works on a phone. (`npm run reviewer` does the same from a terminal.)
 - Pushing to the `preview` branch deploys it (`.github/workflows/preview.yml`).
 - `npm run feedback` downloads what clients sent into `review-feedback/`.
 
