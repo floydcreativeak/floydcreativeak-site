@@ -1,0 +1,35 @@
+name: Deploy review preview
+
+# Pushing to the "preview" branch publishes a private, password-protected
+# review copy to Cloudflare. Setup steps: preview/README.md.
+on:
+  push:
+    branches: [preview]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: review-preview
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:review
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          # The action's default Wrangler is v3, which can't read this config.
+          wranglerVersion: '4.173.1'
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: preview
+          command: deploy

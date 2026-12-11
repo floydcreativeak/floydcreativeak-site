@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import ReviewLayer from '../components/ReviewLayer.astro';
 
 interface Props {
   title: string;
@@ -7,7 +8,9 @@ interface Props {
   /** Keep the page out of search engines (pages that aren't linked from the site). */
   noindex?: boolean;
 }
-const { title, description, noindex = false } = Astro.props;
+const { title, description, noindex: noindexProp = false } = Astro.props;
+// Review builds are for clients only, so they always stay out of search.
+const noindex = noindexProp || import.meta.env.PUBLIC_REVIEW === 'true';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // Share picture for Facebook, texts, etc. Regenerate with: node scripts/og-image.mjs
 const ogImage = new URL('/og.png', Astro.site);
@@ -58,5 +61,6 @@ const ogImage = new URL('/og.png', Astro.site);
     <script>
       import '../scripts/main.ts';
     </script>
+    <ReviewLayer />
   </body>
 </html>

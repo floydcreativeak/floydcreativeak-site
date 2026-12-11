@@ -1,0 +1,324 @@
+// Private review preview for a client site (Cloudflare Workers, free plan).
+//
+// Who gets in, with no accounts:
+// - Named reviewers: each gets a personal invite link (/?invite=<token>).
+//   Their name goes on every comment, checked by this Worker, so it can't be faked.
+//   You can revoke one person without affecting anyone else.
+// - Optional shared password (REVIEW_KEY): typed on the gate page, or /?key=<REVIEW_KEY>.
+//   The toolbar then asks the person for their name (unverified).
+// Either way the browser is remembered for 30 days.
+//
+// For you only: the admin page at /review/admin (sign in with ADMIN_KEY), which
+// calls these with Authorization: Bearer <ADMIN_KEY>:
+//   GET  /review/admin/reviewers                 list reviewers
+//   POST /review/admin/reviewers {name, email}   add one, returns their invite link
+//   POST /review/admin/reviewers/<id>/revoke     shut one person out
+//   POST /review/admin/reviewers/<id>/reissue    new link, old one stops working
+//   GET  /review/feedback                        everything sent so far
+// scripts/reviewers.mjs and scripts/pull-feedback.mjs call these for you.
+//
+// Secrets (npx wrangler secret put NAME, or the dashboard; never committed):
+//   ADMIN_KEY   required. Long random string, only you have it.
+//   REVIEW_KEY  optional shared password, e.g. spruce-kayak-river-4821.
+// Changing either one signs everybody out.
+//
+// Storage: the REVIEW_DATA KV namespace.
+//   reviewer:<id>       { id, name, email, createdAt, revokedAt }
+//   invite:<sha256>     <reviewer id>   (only a hash of each link's token is kept)
+//   send:<time>_<rand>  one "Send feedback"
+
+import ADMIN_HTML from './admin.html';
+import ADMIN_JS from './admin.client.js';
+
+const COOKIE = 'review_access';
+const MAX_AGE = 60 * 60 * 24 * 30; // 30 days
+const MAX_FEEDBACK_BYTES = 1024 * 1024;
+const enc = new TextEncoder();
+
+export default {
+  async fetch(request, rawEnv) {
+    // Keys pasted into the Cloudflare dashboard often pick up a stray space or line break.
+    const env = Object.assign(Object.create(rawEnv), {
+      ADMIN_KEY: (rawEnv.ADMIN_KEY || '').trim(),
+      REVIEW_KEY: (rawEnv.REVIEW_KEY || '').trim(),
+    });
+    if (!env.ADMIN_KEY || !env.REVIEW_DATA) return text('This preview is not set up yet.', 503);
+    const url = new URL(request.url);
+
+    // The admin page itself is public HTML; everything it does needs ADMIN_KEY.
+    if (url.pathname === '/review/admin' && request.method === 'GET') return adminAsset(ADMIN_HTML, 'text/html; charset=utf-8');
+    if (url.pathname === '/review/admin.js' && request.method === 'GET') return adminAsset(ADMIN_JS, 'text/javascript; charset=utf-8');
+
+    if (url.pathname.startsWith('/review/admin/') || (url.pathname === '/review/feedback' && request.method === 'GET')) {
+      if (!safeEqual(bearer(request), env.ADMIN_KEY)) return json({ error: 'not_allowed' }, 401);
+      return admin(request, env, url);
+    }
+
+    // Personal invite link.
+    const invite = url.searchParams.get('invite');
+    if (invite !== null) {
+      const id = await env.REVIEW_DATA.get(`invite:${await sha256(invite)}`);
+      const reviewer = id && (await getReviewer(env, id));
+      if (!reviewer || reviewer.revokedAt) return gatePage(env, url, 'This invite link no longer works. Ask me for a new one.', 401);
+      url.searchParams.delete('invite');
+      return signIn(env, url.pathname + url.search, 'r', reviewer.id);
+    }
+
+    // Shared password, as a link or typed on the gate page.
+    const linkKey = url.searchParams.get('key');
+    if (linkKey !== null) {
+      if (!env.REVIEW_KEY || !safeEqual(linkKey, env.REVIEW_KEY)) return gatePage(env, url, 'That link is not right. Type the password instead.', 401);
+      url.searchParams.delete('key');
+      return signIn(env, url.pathname + url.search, 's', 'shared');
+    }
+    if (url.pathname === '/review/enter' && request.method === 'POST') {
+      const form = await request.formData();
+      const next = safePath(form.get('next'));
+      if (!env.REVIEW_KEY || !safeEqual(String(form.get('key') || '').trim(), env.REVIEW_KEY)) {
+        return gatePage(env, new URL(next, url), 'That password did not match. Check the email I sent you.', 401);
+      }
+      return signIn(env, next, 's', 'shared');
+    }
+
+    const who = await session(request, env);
+    if (!who) return gatePage(env, url, '', 401);
+
+    if (url.pathname === '/review/feedback' && request.method === 'POST') return saveFeedback(request, env, who);
+
+    const response = privateHeaders(await env.ASSETS.fetch(request));
+    // Named reviewers: hand their name to the toolbar so it never asks.
+    if (who.reviewer && (response.headers.get('content-type') || '').includes('text/html')) {
+      const name = JSON.stringify(who.reviewer.name).replace(/</g, '\\u003c');
+      return new HTMLRewriter()
+        .on('head', { element(e) { e.prepend(`<script>try{localStorage.setItem("an-author",${name})}catch(e){}</script>`, { html: true }); } })
+        .transform(response);
+    }
+    return response;
+  },
+};
+
+// ---- sessions -------------------------------------------------------------
+
+async function secret(env) {
+  return crypto.subtle.importKey('raw', enc.encode(`${env.ADMIN_KEY}|${env.REVIEW_KEY || ''}`), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+}
+
+async function sign(env, payload) {
+  const sig = await crypto.subtle.sign('HMAC', await secret(env), enc.encode(`v1.${payload}`));
+  return b64url(new Uint8Array(sig));
+}
+
+async function signIn(env, next, kind, id) {
+  const value = `${kind}.${id}.${await sign(env, `${kind}.${id}`)}`;
+  return new Response(null, {
+    status: 303,
+    headers: {
+      Location: safePath(next),
+      'Set-Cookie': `${COOKIE}=${value}; Max-Age=${MAX_AGE}; Path=/; HttpOnly; Secure; SameSite=Lax`,
+      'Cache-Control': 'no-store',
+      'Referrer-Policy': 'no-referrer',
+      'X-Robots-Tag': 'noindex, nofollow',
+    },
+  });
+}
+
+// Returns { reviewer } for a named reviewer, { shared: true } for the password, or null.
+async function session(request, env) {
+  const [kind, id, sig] = cookie(request, COOKIE).split('.');
+  if (!kind || !id || !sig || !safeEqual(sig, await sign(env, `${kind}.${id}`))) return null;
+  if (kind === 's') return env.REVIEW_KEY ? { shared: true } : null;
+  if (kind === 'r') {
+    const reviewer = await getReviewer(env, id);
+    return reviewer && !reviewer.revokedAt ? { reviewer } : null;
+  }
+  return null;
+}
+
+// ---- feedback -------------------------------------------------------------
+
+async function saveFeedback(request, env, who) {
+  if (!/^application\/json/i.test(request.headers.get('content-type') || '')) return text('Expected JSON', 415);
+  const body = await request.text();
+  if (body.length > MAX_FEEDBACK_BYTES) return text('Too large', 413);
+  let data;
+  try { data = JSON.parse(body); } catch { return text('Bad JSON', 400); }
+  if (data?.kind !== 'annotate-export' || !Array.isArray(data.comments)) return text('Not review feedback', 422);
+  // Who sent it comes from the session, not from what the browser says.
+  const sentBy = who.reviewer
+    ? { verified: true, id: who.reviewer.id, name: who.reviewer.name, email: who.reviewer.email }
+    : { verified: false, via: 'shared password', name: String(data.comments[0]?.author || 'Unknown').slice(0, 80) };
+  if (who.reviewer) for (const c of data.comments) { c.author = who.reviewer.name; c.authorId = who.reviewer.id; }
+  const record = { receivedAt: new Date().toISOString(), sentBy, ...data };
+  const key = `send:${record.receivedAt}_${crypto.randomUUID().slice(0, 8)}`;
+  await env.REVIEW_DATA.put(key, JSON.stringify(record), {
+    metadata: { page: String(data.page || ''), count: data.comments.length, by: sentBy.name },
+  });
+  return json({ ok: true, id: key });
+}
+
+// ---- admin ----------------------------------------------------------------
+
+async function admin(request, env, url) {
+  const parts = url.pathname.split('/').filter(Boolean); // review, admin, reviewers, <id>, <action>
+  const method = request.method;
+
+  if (url.pathname === '/review/feedback') {
+    const sends = [];
+    for (const k of await listKeys(env, 'send:')) sends.push({ id: k.name.slice(5), ...k.metadata, data: await env.REVIEW_DATA.get(k.name, 'json') });
+    return json({ sends });
+  }
+  if (parts[2] !== 'reviewers') return json({ error: 'not_found' }, 404);
+
+  if (parts.length === 3 && method === 'GET') {
+    const reviewers = [];
+    for (const k of await listKeys(env, 'reviewer:')) reviewers.push(await env.REVIEW_DATA.get(k.name, 'json'));
+    return json({ reviewers });
+  }
+  if (parts.length === 3 && method === 'POST') {
+    let body;
+    try { body = await request.json(); } catch { return json({ error: 'bad_json' }, 400); }
+    const name = String(body?.name || '').trim().slice(0, 80);
+    const email = String(body?.email || '').trim().slice(0, 200);
+    if (!name) return json({ error: 'name_required' }, 422);
+    const reviewer = { id: `rvr_${randomToken(9)}`, name, email, createdAt: new Date().toISOString(), revokedAt: null };
+    await env.REVIEW_DATA.put(`reviewer:${reviewer.id}`, JSON.stringify(reviewer));
+    return json({ reviewer, inviteUrl: await newInvite(env, url, reviewer) }, 201);
+  }
+  const reviewer = parts[3] && (await getReviewer(env, parts[3]));
+  if (!reviewer) return json({ error: 'reviewer_not_found' }, 404);
+  if (parts[4] === 'revoke' && method === 'POST') {
+    reviewer.revokedAt = new Date().toISOString();
+    await env.REVIEW_DATA.put(`reviewer:${reviewer.id}`, JSON.stringify(reviewer));
+    await dropInvites(env, reviewer.id);
+    return json({ reviewer });
+  }
+  if (parts[4] === 'reissue' && method === 'POST') {
+    reviewer.revokedAt = null;
+    await env.REVIEW_DATA.put(`reviewer:${reviewer.id}`, JSON.stringify(reviewer));
+    await dropInvites(env, reviewer.id);
+    return json({ reviewer, inviteUrl: await newInvite(env, url, reviewer) });
+  }
+  return json({ error: 'not_found' }, 404);
+}
+
+async function newInvite(env, url, reviewer) {
+  const token = randomToken(24);
+  await env.REVIEW_DATA.put(`invite:${await sha256(token)}`, reviewer.id, { metadata: { reviewer: reviewer.id } });
+  return `${url.origin}/?invite=${token}`;
+}
+
+async function dropInvites(env, reviewerId) {
+  for (const k of await listKeys(env, 'invite:')) if (k.metadata?.reviewer === reviewerId) await env.REVIEW_DATA.delete(k.name);
+}
+
+async function getReviewer(env, id) {
+  return /^rvr_[A-Za-z0-9_-]{1,40}$/.test(id) ? env.REVIEW_DATA.get(`reviewer:${id}`, 'json') : null;
+}
+
+async function listKeys(env, prefix) {
+  const keys = [];
+  let cursor;
+  do {
+    const page = await env.REVIEW_DATA.list({ prefix, cursor });
+    keys.push(...page.keys);
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  return keys;
+}
+
+function adminAsset(body, type) {
+  return new Response(body, {
+    headers: {
+      'Content-Type': type,
+      'Cache-Control': 'no-store',
+      'X-Robots-Tag': 'noindex, nofollow',
+      'Referrer-Policy': 'no-referrer',
+      'X-Frame-Options': 'DENY',
+      'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+    },
+  });
+}
+
+// ---- helpers --------------------------------------------------------------
+
+function randomToken(bytes) { return b64url(crypto.getRandomValues(new Uint8Array(bytes))); }
+function b64url(bytes) { return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+async function sha256(s) { return b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(s)))); }
+
+function safeEqual(a, b) {
+  const x = enc.encode(String(a ?? '')), y = enc.encode(String(b ?? ''));
+  let diff = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) diff |= (x[i] ?? 0) ^ (y[i] ?? 0);
+  return diff === 0;
+}
+
+function cookie(request, name) {
+  for (const part of (request.headers.get('cookie') || '').split(';')) {
+    const [k, ...v] = part.trim().split('=');
+    if (k === name) return v.join('=');
+  }
+  return '';
+}
+
+function bearer(request) {
+  const h = request.headers.get('authorization') || '';
+  return h.startsWith('Bearer ') ? h.slice(7).trim() : '';
+}
+
+// Only same-site paths, so the form can't bounce people elsewhere.
+function safePath(value) {
+  const s = String(value || '/');
+  return s.startsWith('/') && !s.startsWith('//') && !s.startsWith('/\\') ? s : '/';
+}
+
+function privateHeaders(response) {
+  const r = new Response(response.body, response);
+  r.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  r.headers.set('Cache-Control', 'private, no-store');
+  r.headers.set('Referrer-Policy', 'no-referrer');
+  return r;
+}
+
+function json(body, status = 200) {
+  return Response.json(body, { status, headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
+}
+
+function text(body, status) {
+  return new Response(body, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store' } });
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+}
+
+function gatePage(env, url, message, status) {
+  const next = esc(safePath(url.pathname + url.search));
+  const form = env.REVIEW_KEY
+    ? `<form method="post" action="/review/enter">
+<input type="hidden" name="next" value="${next}">
+<label for="key">Password</label>
+<input id="key" name="key" type="password" autocomplete="current-password" required autofocus>
+<button type="submit">Open the preview</button>
+</form>`
+    : '';
+  const intro = env.REVIEW_KEY
+    ? 'This preview is private. Use the link from my email, or type the password from it here.'
+    : 'This preview is private. Open it with the personal link from my email.';
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title>Website preview</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F3F0E8,#121C24);--ink:light-dark(#1E2B35,#E9E5DA);--line:light-dark(#CFC8B8,#34444F);--accent:light-dark(#3A6684,#8FB4CF);--on:light-dark(#F8F6F0,#121C24)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
+main{width:100%;max-width:400px}h1{font-size:28px;line-height:1.15;margin:0 0 8px}p{margin:0 0 20px}
+label{display:block;font-weight:600;margin-bottom:6px}input{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:inherit}
+input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button{margin-top:14px;width:100%;min-height:48px;font:inherit;font-weight:600;border:0;border-radius:10px;background:var(--accent);color:var(--on);cursor:pointer}
+.msg{color:light-dark(#9B2C1F,#F2A391);font-weight:600}
+</style></head><body><main>
+<h1>Your website preview</h1>
+<p>${intro}</p>
+${message ? `<p class="msg" role="alert">${esc(message)}</p>` : ''}
+${form}
+</main></body></html>`;
+  return new Response(html, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-store' } });
+}

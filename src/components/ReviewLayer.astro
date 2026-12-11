@@ -1,0 +1,29 @@
+---
+// Client review layer (pins, boxes, pen, text notes) from @reviewjs/annotate.
+// Only rendered in a review build: `npm run build:review`. The normal build
+// and the live site never include it.
+//
+// PUBLIC_REVIEW_POST_URL: where "Send feedback" posts the comments. Leave it
+// unset and reviewers download a JSON file instead.
+// PUBLIC_REVIEW_NOTE: the note shown to the client when they start reviewing.
+const enabled = import.meta.env.PUBLIC_REVIEW === 'true';
+const postUrl = import.meta.env.PUBLIC_REVIEW_POST_URL || undefined;
+const note =
+  import.meta.env.PUBLIC_REVIEW_NOTE ||
+  'Drop a pin, circle something or draw on the page, then type what you would change. ' +
+    (postUrl ? 'Press Send feedback when you are done.' : 'When you are done, open the comments list and press Download, then email me the file.');
+const project = import.meta.env.PUBLIC_REVIEW_PROJECT || 'floydcreativeak';
+---
+{enabled && (
+  <script
+    is:inline
+    src="/review/annotate.js"
+    data-project={project}
+    data-accent="#3A6684"
+    data-theme="auto"
+    data-note={note}
+    data-post-url={postUrl}
+    data-credentials={postUrl ? 'same-origin' : undefined}
+    defer
+  ></script>
+)}
