@@ -32,6 +32,7 @@ import ADMIN_JS from './admin.client.js';
 
 const COOKIE = 'review_access';
 const MAX_AGE = 60 * 60 * 24 * 30; // 30 days
+const ADMIN_VIEW_SECONDS = 60 * 60 * 12; // 12 hours
 const MAX_FEEDBACK_BYTES = 1024 * 1024;
 const enc = new TextEncoder();
 
@@ -86,11 +87,25 @@ export default {
     if (url.pathname === '/review/feedback' && request.method === 'POST') return saveFeedback(request, env, who);
 
     const response = privateHeaders(await env.ASSETS.fetch(request));
+    const isHtml = (response.headers.get('content-type') || '').includes('text/html');
     // Named reviewers: hand their name to the toolbar so it never asks.
-    if (who.reviewer && (response.headers.get('content-type') || '').includes('text/html')) {
-      const name = JSON.stringify(who.reviewer.name).replace(/</g, '\\u003c');
+    if (who.reviewer && isHtml) {
+      const name = inlineJson(who.reviewer.name);
       return new HTMLRewriter()
         .on('head', { element(e) { e.prepend(`<script>try{localStorage.setItem("an-author",${name})}catch(e){}</script>`, { html: true }); } })
+        .transform(response);
+    }
+    // You, opened from the admin page: load every reviewer's latest comments
+    // into the toolbar so they show in place on the page.
+    if (who.admin && isHtml) {
+      const comments = inlineJson(await latestComments(env));
+      return new HTMLRewriter()
+        .on('script[src="/review/annotate.js"]', {
+          element(e) {
+            const project = inlineJson(e.getAttribute('data-project') || url.host);
+            e.before(`<script>try{var k="annotate:"+${project},s=${comments},ids={};s.forEach(function(c){ids[c.id]=1});var d=JSON.parse(localStorage.getItem(k)||"null")||{};var mine=(d.comments||[]).filter(function(c){return c&&!ids[c.id]});d.comments=s.concat(mine);localStorage.setItem(k,JSON.stringify(d));localStorage.setItem("an-author","Liam");}catch(e){}</script>`, { html: true });
+          },
+        })
         .transform(response);
     }
     return response;
@@ -108,13 +123,13 @@ async function sign(env, payload) {
   return b64url(new Uint8Array(sig));
 }
 
-async function signIn(env, next, kind, id) {
+async function signIn(env, next, kind, id, maxAge = MAX_AGE) {
   const value = `${kind}.${id}.${await sign(env, `${kind}.${id}`)}`;
   return new Response(null, {
     status: 303,
     headers: {
       Location: safePath(next),
-      'Set-Cookie': `${COOKIE}=${value}; Max-Age=${MAX_AGE}; Path=/; HttpOnly; Secure; SameSite=Lax`,
+      'Set-Cookie': `${COOKIE}=${value}; Max-Age=${maxAge}; Path=/; HttpOnly; Secure; SameSite=Lax`,
       'Cache-Control': 'no-store',
       'Referrer-Policy': 'no-referrer',
       'X-Robots-Tag': 'noindex, nofollow',
@@ -127,6 +142,7 @@ async function session(request, env) {
   const [kind, id, sig] = cookie(request, COOKIE).split('.');
   if (!kind || !id || !sig || !safeEqual(sig, await sign(env, `${kind}.${id}`))) return null;
   if (kind === 's') return env.REVIEW_KEY ? { shared: true } : null;
+  if (kind === 'a') return Number(id) > Date.now() / 1000 ? { admin: true } : null;
   if (kind === 'r') {
     const reviewer = await getReviewer(env, id);
     return reviewer && !reviewer.revokedAt ? { reviewer } : null;
@@ -167,6 +183,17 @@ async function admin(request, env, url) {
     for (const k of await listKeys(env, 'send:')) sends.push({ id: k.name.slice(5), ...k.metadata, data: await env.REVIEW_DATA.get(k.name, 'json') });
     return json({ sends });
   }
+  // Opens the preview as you, with everyone's comments shown in place (12 hours).
+  if (parts[2] === 'view' && method === 'POST') {
+    const until = Math.floor(Date.now() / 1000) + ADMIN_VIEW_SECONDS;
+    return signIn(env, '/', 'a', String(until), ADMIN_VIEW_SECONDS);
+  }
+  // Every reviewer's latest comments as one file the toolbar's Import accepts.
+  if (parts[2] === 'export' && method === 'GET') {
+    const comments = await latestComments(env);
+    const project = String(comments[0]?.page || '').split(':')[0] || '';
+    return json({ annotate: '1.6.0', schema: 2, kind: 'annotate-export', scope: 'site', project, exportedAt: new Date().toISOString(), comments });
+  }
   if (parts[2] !== 'reviewers') return json({ error: 'not_found' }, 404);
 
   if (parts.length === 3 && method === 'GET') {
@@ -199,6 +226,21 @@ async function admin(request, env, url) {
     return json({ reviewer, inviteUrl: await newInvite(env, url, reviewer) });
   }
   return json({ error: 'not_found' }, 404);
+}
+
+// Each Send carries the sender's whole page, so later sends repeat earlier
+// comments. Keep the newest copy of each comment.
+async function latestComments(env) {
+  const byId = new Map();
+  for (const k of await listKeys(env, 'send:')) {
+    const send = await env.REVIEW_DATA.get(k.name, 'json');
+    for (const c of send?.comments || []) if (c && typeof c.id === 'string') byId.set(`${send.sentBy?.id || ''}|${c.id}`, c);
+  }
+  return [...byId.values()];
+}
+
+function inlineJson(value) {
+  return JSON.stringify(value).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 }
 
 async function newInvite(env, url, reviewer) {

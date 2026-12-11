@@ -4,7 +4,6 @@
   let key = store.get('preview-admin-key');
   let lastSends = [];
   $('site').textContent = location.host;
-  $('open').href = '/';
 
   async function api(method, path, body) {
     const res = await fetch(path, {
@@ -134,8 +133,16 @@
     try { await navigator.clipboard.writeText($('newurl').textContent); $('copy').textContent = 'Copied'; }
     catch { $('copy').textContent = 'Select and copy it above'; }
   };
-  $('download').onclick = () => {
-    const blob = new Blob([JSON.stringify(lastSends, null, 2)], { type: 'application/json' });
+  // Opens the preview as you, with every reviewer's comments shown in place.
+  $('viewall').onclick = async () => {
+    const res = await fetch('/review/admin/view', { method: 'POST', headers: { Authorization: `Bearer ${key}` }, redirect: 'manual', credentials: 'same-origin' });
+    if (res.status === 401) return signOut('That admin key did not work.');
+    location.href = '/';
+  };
+  // A file the review toolbar's Import button accepts (all pages, all reviewers).
+  $('download').onclick = async () => {
+    const data = await api('GET', '/review/admin/export');
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const a = el('a', { href: URL.createObjectURL(blob), download: `review-feedback-${new Date().toISOString().slice(0, 10)}.json` });
     document.body.append(a); a.click(); a.remove();
   };
