@@ -60,7 +60,8 @@ ul.list>li:first-child{border-top:0}
 
   <div id="app" hidden>
     <h1>Preview admin</h1>
-    <p class="muted"><a id="open" class="muted" target="_blank" rel="noopener">Open the preview</a> · <a href="#" id="signout" class="muted">Sign out</a></p>
+    <p class="actions" style="margin:6px 0 0"><button type="button" id="viewall">See all comments on the site</button></p>
+    <p class="muted" style="margin-top:10px"><a href="#" id="signout" class="muted">Sign out</a></p>
 
     <section>
       <h2>Add a reviewer</h2>
@@ -92,7 +93,7 @@ ul.list>li:first-child{border-top:0}
     <section>
       <div class="actions" style="justify-content:space-between;align-items:center;margin-bottom:8px">
         <h2 style="margin:0">Feedback</h2>
-        <button type="button" class="ghost" id="download">Download all</button>
+        <button type="button" class="ghost" id="download">Download for import</button>
       </div>
       <div id="sends"></div>
       <p class="muted" id="nosends" hidden>Nothing sent yet.</p>
