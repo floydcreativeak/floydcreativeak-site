@@ -6,3 +6,9 @@ dist/
 # Prices stay off GitHub: kept only on Liam's machine.
 handouts/print/prices.local.json
 handouts/print/local/
+dist-review/
+
+# Client review preview: local secrets and downloaded feedback (this repo is public).
+preview/.dev.vars
+preview/.wrangler/
+review-feedback/
