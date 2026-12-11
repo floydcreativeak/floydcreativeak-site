@@ -36,7 +36,12 @@ const MAX_FEEDBACK_BYTES = 1024 * 1024;
 const enc = new TextEncoder();
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, rawEnv) {
+    // Keys pasted into the Cloudflare dashboard often pick up a stray space or line break.
+    const env = Object.assign(Object.create(rawEnv), {
+      ADMIN_KEY: (rawEnv.ADMIN_KEY || '').trim(),
+      REVIEW_KEY: (rawEnv.REVIEW_KEY || '').trim(),
+    });
     if (!env.ADMIN_KEY || !env.REVIEW_DATA) return text('This preview is not set up yet.', 503);
     const url = new URL(request.url);
 
@@ -257,7 +262,7 @@ function cookie(request, name) {
 
 function bearer(request) {
   const h = request.headers.get('authorization') || '';
-  return h.startsWith('Bearer ') ? h.slice(7) : '';
+  return h.startsWith('Bearer ') ? h.slice(7).trim() : '';
 }
 
 // Only same-site paths, so the form can't bounce people elsewhere.
