@@ -16,6 +16,9 @@
   // Your own address for the preview. Needs floydcreativeak.com's DNS on Cloudflare.
   // Cloudflare makes the DNS record and certificate on the first deploy.
   "routes": [{ "pattern": "floyd.review.floydcreativeak.com", "custom_domain": true }],
+  // Sender for invite emails and feedback alerts, on the domain verified in Resend.
+  // Emails only go out once the RESEND_API_KEY secret is added.
+  "vars": { "MAIL_FROM": "Liam at Floyd Creative <liam@mail.floydcreativeak.com>" },
   "kv_namespaces": [
     // Create once with: npx wrangler kv namespace create REVIEW_DATA
     // then paste the id it prints here.
