@@ -12,5 +12,5 @@ Want a website or a logo? [Get in touch](https://floydcreativeak.com/#contact).
 
 ## For Liam
 
-- `npm run builder` opens the Claude Code prompt builder on your computer. Paste a client's questionnaire answers in, copy the prompt out. It is not part of the public site.
+- The client site starter, the brief builder and client records are in the private floyd-studio repo. `src/data/questionnaire.json` here is the source of the questionnaire; after changing it, run `npm run sync-questionnaire` in floyd-studio.
 - `node scripts/og-image.mjs` remakes `public/og.png`, the picture shown when the site is shared, from the logo in `src/data/logo.ts`.
