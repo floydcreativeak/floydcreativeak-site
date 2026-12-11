@@ -8,7 +8,7 @@ No prices or client details go in this repo. Log each client in the private trac
 
 - [ ] Final invoice paid.
 - [ ] Client has signed off on the preview.
-- [ ] `npm run build` passes and the preview is current.
+- [ ] `npm run build` and `npm run check:launch` pass, and the preview is current.
 - [ ] Client knows who controls their domain registrar, and can log in to it.
 - [ ] Note the domain's existing DNS records, especially email (MX, SPF, DKIM, DMARC). Screenshot them.
 - [ ] Web3Forms key is in the client's name and the test message reached them.
@@ -26,9 +26,11 @@ The client types every password. I never hold one.
 
 - [ ] Transfer the repo from my account to theirs: repo **Settings → Danger zone → Transfer ownership**. History, issues and Actions come with it. Keep it private.
 - [ ] Accept the collaborator invite on the transferred repo.
-- [ ] In their Cloudflare account, go to **Workers & Pages → Create → Import a repository**, connect their GitHub through Cloudflare's GitHub app, and pick the transferred repo. Cloudflare then builds and deploys on every push to `main`. No API token or GitHub secrets are needed.
-- [ ] Update `wrangler.jsonc` if needed: worker name and routes for their domain (custom domain for the apex, a route or redirect for `www`). Push and confirm the first build succeeds in Cloudflare.
-- [ ] Check DNS: email records unchanged, site records proxied (orange cloud).
+- [ ] In their Cloudflare account, go to **Workers & Pages → Create → Import a repository**, connect their GitHub through Cloudflare's GitHub app (only that one repo), and pick the transferred repo. Settings: Worker name exactly as `name` in `wrangler.jsonc` (or the build fails), build command `npm run build`, deploy command `npx wrangler deploy`, production branch `main`. Cloudflare then builds and deploys on every push to `main`. No API token or GitHub secrets are needed.
+- [ ] While they're signed in to GitHub, the client also approves the Claude GitHub app on that repo (needed for care-plan changes).
+- [ ] Once the domain shows Active in their Cloudflare: in `wrangler.jsonc`, uncomment `routes` (the starter already has the domain and `www` filled in) and set `workers_dev` to `false`. Push and confirm the build succeeds. The deploy attaches both addresses with certificates, and `worker.js` sends `www` to the bare domain.
+- [ ] Check DNS: email records unchanged (grey cloud), and the domain and `www` now show as Worker custom domains.
+- [ ] Migrations: test the top old addresses in `public/_redirects` and keep the old host running for two weeks.
 - [ ] Open the live domain on a phone and a computer, with and without `www`. Send a real form message.
 - [ ] Reconnect Pages CMS: client signs in at app.pagescms.org with their GitHub and opens the repo. Make one small edit together.
 - [ ] Add the domain to Google Search Console and submit the sitemap.
@@ -37,7 +39,8 @@ The client types every password. I never hold one.
 
 - [ ] Fill in the client handbook (`handouts/print/pdf/client-handbook.pdf`), section 05 "Your accounts": login emails and renewal dates, never passwords. This is the client's "website keys" sheet.
 - [ ] Care plan: send the sign-up link for billing and terms. Pay-as-you-go: confirm the hourly arrangement in writing.
-- [ ] Log the client, domain, renewal date and plan in the private tracker.
+- [ ] Log the client, domain, renewal date and plan in floyd-studio, `clients/<slug>/status.md`.
+- [ ] Add the transferred repo (its new owner/name) under Project settings so Claude sessions can reach it.
 
 ## Clean up my side
 
